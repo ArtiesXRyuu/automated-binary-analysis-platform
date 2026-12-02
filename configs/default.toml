@@ -1,0 +1,15 @@
+[limits]
+file_bytes = 16777216
+sections = 128
+functions = 5000
+blocks = 20000
+edges = 50000
+instructions = 100000
+report_bytes = 33554432
+job_seconds = 300
+workers = 1
+
+[analysis]
+allowed_formats = ["PE64", "ELF64"]
+allowed_arch = ["x86_64"]
+network = false

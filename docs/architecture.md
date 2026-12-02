@@ -1,0 +1,40 @@
+# Architecture
+
+Design v0.1 defines the planned components and trust boundaries for approved educational PE32+ and ELF64 x86-64 files. Part 01 delivers the configuration validator and its tests, the data contracts, and the design.
+
+```mermaid
+flowchart TD
+    Manifest["Approved fixture manifest"] --> Ingest["Intake, checked reader, SHA-256 snapshot"]
+    Ingest --> Worker
+    subgraph VM["Isolated analysis VM"]
+        Worker["Job-specific worker"] --> LIEF["LIEF PE/ELF metadata"]
+        Worker --> Capstone["Capstone bounded decode"]
+        Worker --> Ghidra["Ghidra headless export"]
+    end
+    LIEF --> Normalize["Python normalization and schema validation"]
+    Capstone --> Normalize
+    Ghidra --> Normalize
+    Normalize --> Graphs["CFG, call graph, cross-references, and NetworkX validation"]
+    Graphs --> Publish["Atomic publication of validated JSON and manifest"]
+    Publish --> Index["SQLite job and result index"]
+    Publish --> Report["Approved HTML report and dashboard"]
+    Index --> Read["CLI and loopback read-only FastAPI"]
+    Report --> Read
+```
+
+| Component | Responsibility | Decision |
+| --- | --- | --- |
+| C++17 checked reader | Overflow-safe byte spans and bounded reads | [ADR 004](adr/004-native-reader-and-orchestration.md) |
+| Python orchestration | Job lifecycle, adapter coordination, validation, and reporting | [ADR 004](adr/004-native-reader-and-orchestration.md) |
+| LIEF | PE/ELF structural metadata | [ADR 001](adr/001-lief-metadata.md) |
+| Capstone | Bounded decoding of validated executable, file-backed spans | [ADR 002](adr/002-bounded-capstone.md) |
+| Ghidra headless | Function, block, and cross-reference inference and versioned export | [ADR 003](adr/003-ghidra-headless.md) |
+| NetworkX | Graph integrity and metrics, with unresolved edges preserved | [Data contracts](requirements.md) |
+| Isolated VM | Primary worker trust boundary | [ADR 005](adr/005-vm-isolation.md) |
+| JSON evidence package | Evidence identity, validation, and atomic publication | [ADR 006](adr/006-immutable-evidence.md), [ADR 007](adr/007-versioned-json.md) |
+| SQLite | Job lifecycle and published evidence index | [ADR 008](adr/008-sqlite-index.md) |
+| CLI, FastAPI, and HTML | Local job access and read-only presentation of approved results | [Threat model](threat-model.md) |
+
+Publication requires schema and cross-field validation. A same-filesystem rename publishes the job-specific staging directory. SQLite indexes the package after publication is verified. Reconciliation checks the published manifest after interruption. The read-only API resolves published run IDs and accepts neither arbitrary paths nor analysis commands.
+
+Planned source directories are `src/binarylab/` for Python adapters and services, `native/` for the checked reader, `ghidra_scripts/` for exports, `fixtures/` for educational sources and ground-truth references, and `tests/` for tests. Jobs, logs, and generated local files stay in the ignored `workspace/` directory.

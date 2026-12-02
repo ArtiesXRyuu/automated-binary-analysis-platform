@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approved educational fixture manifest v1.0.0 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixtures"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "fixtures": {"type": "array", "items": {"$ref": "#/$defs/fixture"}}
+  },
+  "$defs": {
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "expected_sha256",
+        "expected_size",
+        "format",
+        "architecture",
+        "platform",
+        "authorization",
+        "source",
+        "build"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*(?:/[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*)*(?![\\s\\S])"
+        },
+        "expected_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "expected_size": {"type": "integer", "minimum": 1},
+        "format": {"enum": ["PE64", "ELF64"]},
+        "architecture": {"const": "x86_64"},
+        "platform": {"enum": ["windows", "linux"]},
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "reference"],
+          "properties": {
+            "kind": {"enum": ["self_authored", "explicit_approval"]},
+            "reference": {"type": "string", "minLength": 1}
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*(?:/[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*)*(?![\\s\\S])"
+            },
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"}
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compiler",
+            "compiler_version",
+            "flags",
+            "expected_source_functions"
+          ],
+          "properties": {
+            "compiler": {"type": "string", "minLength": 1},
+            "compiler_version": {"type": "string", "minLength": 1},
+            "flags": {"type": "array", "items": {"type": "string"}},
+            "expected_source_functions": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

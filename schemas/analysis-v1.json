@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Binary analysis evidence v1.0.0 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "binary_id",
+    "status",
+    "input",
+    "engines",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])",
+      "format": "uuid"
+    },
+    "binary_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"},
+    "config_sha256": {"$ref": "#/$defs/sha256"},
+    "status": {"enum": ["SUCCESS", "PARTIAL", "FAILED", "TIMEOUT", "REJECTED"]},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture_id", "size_bytes"],
+      "properties": {
+        "fixture_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"
+        },
+        "size_bytes": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+      }
+    },
+    "engines": {"type": "array", "items": {"$ref": "#/$defs/engine"}},
+    "format": {"anyOf": [{"enum": ["PE64", "ELF64"]}, {"type": "null"}]},
+    "architecture": {"anyOf": [{"const": "x86_64"}, {"type": "null"}]},
+    "address_spaces": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {"$ref": "#/$defs/addressSpace"},
+          "uniqueItems": true
+        },
+        {"type": "null"}
+      ]
+    },
+    "sections": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/section"}},
+        {"type": "null"}
+      ]
+    },
+    "segments": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/segment"}},
+        {"type": "null"}
+      ]
+    },
+    "dependencies": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/dependency"}},
+        {"type": "null"}
+      ]
+    },
+    "functions": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/function"}},
+        {"type": "null"}
+      ]
+    },
+    "cfgs": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/cfg"}},
+        {"type": "null"}
+      ]
+    },
+    "calls": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/call"}},
+        {"type": "null"}
+      ]
+    },
+    "xrefs": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/xref"}},
+        {"type": "null"}
+      ]
+    },
+    "features": {
+      "anyOf": [
+        {"type": "array", "items": {"$ref": "#/$defs/feature"}},
+        {"type": "null"}
+      ]
+    },
+    "limitations": {"type": "array", "items": {"$ref": "#/$defs/limitation"}},
+    "metrics": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wall_ms", "peak_rss_bytes"],
+          "properties": {
+            "wall_ms": {
+              "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+            },
+            "peak_rss_bytes": {
+              "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+            }
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+(?![\\s\\S])"
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]*(?![\\s\\S])"
+    },
+    "addressSpace": {"enum": ["file_offset", "pe_rva", "elf_link_va"]},
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["space", "value"],
+      "properties": {
+        "space": {"$ref": "#/$defs/addressSpace"},
+        "value": {
+          "type": "string",
+          "pattern": "^0x(?:0|[1-9a-f][0-9a-f]{0,15})(?![\\s\\S])"
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "size_bytes"],
+      "properties": {
+        "start": {"$ref": "#/$defs/address"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"$ref": "#/$defs/id"},
+        "version": {"type": "string", "minLength": 1}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "stage", "confidence"],
+      "properties": {
+        "engine": {"$ref": "#/$defs/id"},
+        "stage": {"$ref": "#/$defs/id"},
+        "confidence": {"enum": ["observed", "inferred", "unknown"]}
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "file_span", "virtual_span", "provenance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "file_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]},
+        "virtual_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "file_span", "virtual_span", "provenance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"type": "string", "minLength": 1},
+        "file_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]},
+        "virtual_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "library", "symbol", "provenance"],
+      "properties": {
+        "kind": {"enum": ["library", "import", "export"]},
+        "library": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "symbol": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "entry", "ranges", "status", "provenance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "entry": {"$ref": "#/$defs/address"},
+        "ranges": {
+          "anyOf": [
+            {"type": "array", "items": {"$ref": "#/$defs/span"}},
+            {"type": "null"}
+          ]
+        },
+        "status": {"enum": ["COMPLETE", "PARTIAL"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "cfg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["function_id", "status", "blocks", "edges", "provenance"],
+      "properties": {
+        "function_id": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["COMPLETE", "PARTIAL"]},
+        "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}},
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "span"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "span": {"$ref": "#/$defs/span"}}
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_block_id", "target_block_id", "kind"],
+      "properties": {
+        "source_block_id": {"$ref": "#/$defs/id"},
+        "target_block_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "kind": {"enum": ["fallthrough", "branch", "indirect", "unknown"]}
+      }
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "caller_id",
+        "site",
+        "callee_id",
+        "target",
+        "kind",
+        "provenance"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "caller_id": {"$ref": "#/$defs/id"},
+        "site": {"$ref": "#/$defs/address"},
+        "callee_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "target": {"anyOf": [{"$ref": "#/$defs/address"}, {"type": "null"}]},
+        "kind": {"enum": ["direct", "indirect", "unknown"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "xref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "target", "kind", "provenance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "source": {"$ref": "#/$defs/address"},
+        "target": {"anyOf": [{"$ref": "#/$defs/address"}, {"type": "null"}]},
+        "kind": {"enum": ["call", "jump", "data", "unknown"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "subject_id", "value", "status", "provenance"],
+      "properties": {
+        "name": {"$ref": "#/$defs/id"},
+        "subject_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "value": {
+          "type": ["number", "string", "boolean", "array", "null"],
+          "items": {"type": ["number", "string", "boolean", "null"]}
+        },
+        "status": {"enum": ["COMPLETE", "PARTIAL", "UNKNOWN"]},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "stage"],
+      "properties": {
+        "code": {"$ref": "#/$defs/id"},
+        "stage": {"$ref": "#/$defs/id"},
+        "scope": {
+          "enum": [
+            "run",
+            "input",
+            "engines",
+            "format",
+            "architecture",
+            "address_spaces",
+            "sections",
+            "segments",
+            "dependencies",
+            "functions",
+            "cfgs",
+            "calls",
+            "xrefs",
+            "features",
+            "metrics"
+          ]
+        },
+        "detail": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
