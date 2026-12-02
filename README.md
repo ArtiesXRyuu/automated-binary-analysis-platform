@@ -1,2 +1,41 @@
 # automated-binary-analysis-platform
 Automated static binary analysis and reverse engineering platform for PE and ELF executables using C++17, Python, Ghidra, LIEF, and Capstone, with control flow graphs and evidence-based reporting.
+
+The goal is to report the structure, dependencies, inferred functions, and control flow of approved educational binaries in traceable JSON evidence. Target binaries are never executed.
+
+## Use cases
+
+- Compare the effects of compiler and optimization options on educational programs you build.
+- Inspect sections, segments, and dependencies of explicitly authorized educational files.
+- Compare function, control-flow, and call-graph findings with engine provenance and uncertainty.
+
+## Planned support
+
+| Platform | Format | Architecture | Byte order | Static address spaces |
+| --- | --- | --- | --- | --- |
+| Windows | PE32+ (`PE64`) | x86-64 | Little-endian | File offset, PE RVA |
+| Linux | ELF64 | x86-64 | Little-endian | File offset, ELF link-time VA |
+
+The first release excludes PE32/x86, ELF32, big-endian files, ARM/MIPS, Mach-O, .NET IL, and packed or obfuscated files. Function boundaries, indirect targets, and graph coverage may remain uncertain in static analysis. Windows reparse-point handling and ELF sectionless and extended numbering behavior require later validation.
+
+## Architecture and trust boundary
+
+Python will coordinate intake of approved fixtures. A checked C++17 reader will validate sizes, offsets, and spans. SHA-256 will identify a read-only snapshot for each job. In the isolated analysis VM, LIEF will read structural metadata, Capstone will decode validated spans, and Ghidra headless will export functions, blocks, and cross-references. NetworkX will validate CFG and call-graph integrity. The platform will publish versioned JSON evidence atomically and index jobs and results in SQLite. A CLI and local read-only FastAPI service will expose approved results and the HTML dashboard.
+
+The VM design disables analysis networking and host shares. Workers receive only the input snapshot, required tools, and a job-specific work directory. Parser output is treated as untrusted data and validated before publication. See the [architecture](docs/architecture.md) and [threat model](docs/threat-model.md).
+
+## Non-goals
+
+Live malware, exploit development, binary patching, DRM or license bypass, credential extraction, memory collection, kernel drivers, firmware analysis, dynamic analysis, and downloading sample binaries from the Internet are out of scope. Binary Diffing and Memory Forensics are separate projects.
+
+## Status
+
+**Design v0.1 · Part 01/15.** The foundation includes design documents, data contracts, and a standard-library configuration validator. The analysis engine, runtime security controls, toolchain compatibility, CLI, API, and reporting are future work. Runtime acceptance remains pending.
+
+Run the contract tests with Python 3.11 or later. Configuration tests use the standard library. Schema tests run when `jsonschema` is available.
+
+```sh
+python3 -m unittest discover -s tests/contracts -v
+```
+
+[Configuration and evidence contracts](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Acceptance matrix](docs/acceptance.md)

@@ -1,0 +1,24 @@
+{
+  "lock_version": 1,
+  "status": "NOT VERIFIED",
+  "tools": [
+    {"name": "Python", "candidate_version": "3.12", "status": "NOT VERIFIED"},
+    {"name": "C++ language standard", "candidate_version": "C++17", "status": "NOT VERIFIED"},
+    {"name": "GCC", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Clang", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "MSVC x64", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "CMake / CTest", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "LIEF", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Capstone", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Ghidra", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "JDK", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "NetworkX", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Pydantic", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "SQLite", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "FastAPI", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Jinja2", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "pytest", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "Ruff", "candidate_version": null, "status": "NOT VERIFIED"},
+    {"name": "mypy", "candidate_version": null, "status": "NOT VERIFIED"}
+  ]
+}

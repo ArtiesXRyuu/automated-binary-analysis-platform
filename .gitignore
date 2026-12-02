@@ -1,0 +1,67 @@
+# Local inputs and run outputs
+/workspace/
+/jobs/
+/reports/
+/evidence/
+/artifacts/
+/logs/
+*.log
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Native and packaging outputs
+/build/
+/dist/
+/out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.egg-info/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.dll
+*.sys
+*.elf
+*.bin
+*.so
+*.so.*
+*.pdb
+*.dmp
+a.out
+/fixtures/generated/
+/fixtures/bin/
+
+# Ghidra projects
+*.gpr
+*.rep/
+*.lock~
+/ghidra-projects/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+.envrc
+.secrets/
+secrets/
+credentials.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+id_rsa*
+id_ed25519*
