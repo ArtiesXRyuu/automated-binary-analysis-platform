@@ -35,21 +35,26 @@ _FLOW_TYPES = {
 _MAX_RANGES = 128
 
 
-def read_export(raw: bytes, limits: dict, selected_ranges: int) -> tuple:
+def read_export(raw: bytes, limits: dict, selected_ranges: int, *, xrefs: bool = False) -> tuple:
     function_limit = min(limits["functions"], MAX_FUNCTIONS)
     instruction_limit = min(limits["instructions"], 100000)
     selected_limit = min(instruction_limit, selected_ranges * 256)
     block_limit, edge_limit = min(limits["blocks"], 20000), min(limits["edges"], 50000)
     rows = _decode_export(raw, function_limit + selected_limit + block_limit + edge_limit)
     header, footer = rows[0], rows[-1]
-    _verify(type(header.get("version")) is int and header["version"] == 2)
-    _keys(footer, "kind functions instructions limited blocks edges cfg_instructions cfg_limited")
+    _verify(type(header.get("version")) is int and header["version"] == (3 if xrefs else 2))
+    footer_keys = "kind functions instructions limited blocks edges cfg_instructions cfg_limited"
+    _keys(footer, footer_keys + (" references references_limited" if xrefs else ""))
     _verify(fits(footer["functions"], 0, function_limit) and fits(footer["instructions"], 0, selected_limit)
             and fits(footer["blocks"], 0, block_limit) and fits(footer["edges"], 0, edge_limit)
             and fits(footer["cfg_instructions"], footer["instructions"], instruction_limit)
             and type(footer["cfg_limited"]) is bool)
+    reference_count = footer.get("references", 0)
+    _verify(fits(reference_count, footer["edges"], edge_limit)
+            and (not xrefs or type(footer["references_limited"]) is bool
+                 and (not footer["references_limited"] or reference_count + footer["edges"] == edge_limit)))
     split = 1 + footer["functions"] + footer["instructions"]
-    _verify(len(rows) == split + footer["blocks"] + footer["edges"] + 1)
+    _verify(len(rows) == split + footer["blocks"] + footer["edges"] + reference_count + 1)
     v1_footer = {k: footer[k] for k in ("kind", "functions", "instructions", "limited")}
     function_rows = _function_rows([header | {"version": 1}, *rows[1:split], v1_footer],
                                    function_limit, selected_limit)

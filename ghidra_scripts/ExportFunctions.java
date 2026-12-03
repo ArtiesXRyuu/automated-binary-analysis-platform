@@ -18,8 +18,12 @@ import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.InstructionIterator;
 import ghidra.program.model.mem.MemoryBlock;
 import ghidra.program.model.mem.MemoryBlockSourceInfo;
+import ghidra.program.model.symbol.ExternalLocation;
+import ghidra.program.model.symbol.ExternalReference;
 import ghidra.program.model.symbol.FlowType;
 import ghidra.program.model.symbol.RefType;
+import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.ReferenceIterator;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -50,6 +54,8 @@ public class ExportFunctions extends HeadlessScript {
     private int cfgBlocks;
     private int cfgEdges;
     private int cfgInstructions;
+    private int references;
+    private boolean referencesLimited;
     private final List<Function> cfgFunctions = new ArrayList<>();
 
     private static Map<String, Object> row(Object... fields) {
@@ -201,7 +207,7 @@ public class ExportFunctions extends HeadlessScript {
 
     private boolean edge(OutputStream stream, CodeBlock block, Address site, Address target,
                          Address reference, String kind, FlowType flow, int limit) throws Exception {
-        if (cfgEdges == limit) {
+        if (cfgEdges + references == limit) {
             cfgLimited = true;
             return false;
         }
@@ -212,7 +218,65 @@ public class ExportFunctions extends HeadlessScript {
         return true;
     }
 
-    private void exportCfg(OutputStream stream, int blockLimit, int edgeLimit, int instructionLimit) throws Exception {
+    private boolean reference(OutputStream stream, CodeBlock block, Instruction instruction,
+                              Reference ref, String category, int limit) throws Exception {
+        if (cfgEdges + references == limit) {
+            referencesLimited = true;
+            return false;
+        }
+        RefType type = ref == null ? null : ref.getReferenceType();
+        ExternalLocation external = ref instanceof ExternalReference link ? link.getExternalLocation() : null;
+        write(stream, row("kind", "reference", "block", location(block.getFirstStartAddress()),
+                "site", location(instruction.getAddress()), "size", instruction.getLength(),
+                "bytes", HexFormat.of().formatHex(instruction.getBytes()),
+                "flow", instruction.getFlowType().toString(),
+                "mnemonic", instruction.getMnemonicString().toLowerCase(Locale.ROOT),
+                "category", category, "type", type == null ? null : type.toString(),
+                "target", ref == null ? null : location(ref.getToAddress()),
+                "operand", ref == null ? null : (int) ref.getOperandIndex(),
+                "read", type != null && type.isRead(), "write", type != null && type.isWrite(),
+                "library", external == null ? null : display(external.getLibraryName()),
+                "symbol", external == null ? null : display(external.getLabel())));
+        references++;
+        return true;
+    }
+
+    private void exportReferences(OutputStream stream, CodeBlock block, Instruction instruction, int limit)
+            throws Exception {
+        Address site = instruction.getAddress();
+        FlowType flow = instruction.getFlowType();
+        String mnemonic = instruction.getMnemonicString().toLowerCase(Locale.ROOT);
+        boolean call = flow.isCall() && mnemonic.equals("call");
+        boolean jump = flow.isJump() || mnemonic.equals("jmp") || mnemonic.equals("jmpf");
+        boolean callReference = false;
+        ReferenceIterator iterator = currentProgram.getReferenceManager().getReferenceIterator(site);
+        while (iterator.hasNext()) {
+            monitor.checkCancelled();
+            Reference ref = iterator.next();
+            if (!site.equals(ref.getFromAddress())) {
+                break;
+            }
+            RefType type = ref.getReferenceType();
+            String category;
+            if (call && type.isCall()) {
+                category = "call";
+                callReference = true;
+            } else if (type.isJump() || jump && type.isCall()) {
+                category = "jump";
+            } else {
+                category = type.isData() ? "data" : "unknown";
+            }
+            if (!reference(stream, block, instruction, ref, category, limit)) {
+                return;
+            }
+        }
+        if (call && !callReference) {
+            reference(stream, block, instruction, null, "call", limit);
+        }
+    }
+
+    private void exportCfg(OutputStream stream, int blockLimit, int edgeLimit, int instructionLimit, boolean xrefs)
+            throws Exception {
         BasicBlockModel model = new BasicBlockModel(currentProgram, true);
         for (Function function : cfgFunctions) {
             monitor.checkCancelled();
@@ -293,6 +357,10 @@ public class ExportFunctions extends HeadlessScript {
                             && !edge(stream, block, site, null, null, "unknown", RefType.FALL_THROUGH, edgeLimit)) {
                         return;
                     }
+                    if (xrefs && !referencesLimited
+                            && function.getBody().contains(instruction.getMinAddress(), instruction.getMaxAddress())) {
+                        exportReferences(stream, block, instruction, edgeLimit);
+                    }
                 }
             }
         }
@@ -301,7 +369,8 @@ public class ExportFunctions extends HeadlessScript {
     @Override
     public void run() throws Exception {
         String[] args = getScriptArgs();
-        boolean cfg = args.length > 4 && args[args.length - 1].startsWith("cfg:");
+        boolean xrefs = args.length > 4 && args[args.length - 1].startsWith("xrefs:");
+        boolean cfg = xrefs || args.length > 4 && args[args.length - 1].startsWith("cfg:");
         int endIndex = args.length - (cfg ? 1 : 0);
         if (endIndex < 4 || endIndex > 4 + MAX_SELECTED_RANGES) {
             throw new IllegalArgumentException("BINARYLAB_ARGUMENTS");
@@ -335,7 +404,8 @@ public class ExportFunctions extends HeadlessScript {
                 return;
             }
             monitor.checkCancelled();
-            write(stream, row("kind", "header", "version", cfg ? 2 : 1, "engine", Application.getApplicationVersion(),
+            int version = xrefs ? 3 : cfg ? 2 : 1;
+            write(stream, row("kind", "header", "version", version, "engine", Application.getApplicationVersion(),
                     "java", System.getProperty("java.runtime.version"), "sha256", currentProgram.getExecutableSHA256(),
                     "loader", currentProgram.getExecutableFormat(), "language", currentProgram.getLanguageID().getIdAsString(),
                     "compiler", currentProgram.getCompilerSpec().getCompilerSpecID().getIdAsString(),
@@ -348,10 +418,15 @@ public class ExportFunctions extends HeadlessScript {
             exportFunctions(stream, currentProgram.getFunctionManager().getExternalFunctions(), functionLimit, cfg);
             exportInstructions(stream, args, endIndex, instructionLimit);
             if (cfg) {
-                exportCfg(stream, cfgLimits[0], cfgLimits[1], cfgLimits[2] - instructions);
-                write(stream, row("kind", "done", "functions", functions, "instructions", instructions,
+                exportCfg(stream, cfgLimits[0], cfgLimits[1], cfgLimits[2] - instructions, xrefs);
+                Map<String, Object> footer = row("kind", "done", "functions", functions, "instructions", instructions,
                         "limited", limited, "blocks", cfgBlocks, "edges", cfgEdges,
-                        "cfg_instructions", cfgInstructions, "cfg_limited", cfgLimited));
+                        "cfg_instructions", cfgInstructions, "cfg_limited", cfgLimited);
+                if (xrefs) {
+                    footer.put("references", references);
+                    footer.put("references_limited", referencesLimited);
+                }
+                write(stream, footer);
             } else {
                 write(stream, row("kind", "done", "functions", functions, "instructions", instructions, "limited", limited));
             }

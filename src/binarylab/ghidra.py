@@ -34,7 +34,7 @@ def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: d
 
 
 def _analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict,
-                      toolchain: GhidraToolchain, cfg: bool = False) -> dict:
+                      toolchain: GhidraToolchain, cfg: bool = False, xrefs: bool = False) -> dict:
     if evidence.declared_format not in {"ELF64", "PE64"} or evidence.declared_architecture != "x86_64":
         raise GhidraError("GHIDRA_UNSUPPORTED_FORMAT")
     try:
@@ -57,7 +57,12 @@ def _analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: 
                 data = buffer.getvalue()
                 with TemporaryDirectory(prefix="binarylab-ghidra-", dir="/tmp") as job:
                     args = (toolchain, Path(job), data, evidence.binary_id[7:], evidence.declared_format, ranges, limits)
-                    if cfg:
+                    if xrefs:
+                        from .call_graph import _normalize
+
+                        export, execution = run_export(*args, xrefs=True)
+                        functions, extension = _normalize(export, data, evidence, document, limits)
+                    elif cfg:
                         from .cfg import _normalize
 
                         export, execution = run_export(*args, cfg=True)
