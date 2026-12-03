@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -39,11 +39,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A33 | Return partial results for truncated instructions | PASS |
 | A34 | Verify executable spans are file-backed | PASS |
 | A35 | Compare selected addresses between Ghidra and Capstone | BLOCKED |
-| A36 | Verify Ghidra/JDK compatibility and run a headless smoke test | NOT RUN |
-| A37 | Compile the export script and verify controlled termination | NOT RUN |
-| A38 | Compare entry points of known O0 functions | NOT RUN |
-| A39 | Label uncertainty for O2 and stripped binaries | NOT RUN |
-| A40 | Prevent publication on timeout or incomplete export | NOT RUN |
+| A36 | Verify Ghidra/JDK compatibility and run a headless smoke test | PASS |
+| A37 | Compile the export script and verify controlled termination | PASS |
+| A38 | Compare entry points of known O0 functions | PASS |
+| A39 | Label uncertainty for O2 and stripped binaries | PASS |
+| A40 | Prevent publication on timeout or incomplete export | PASS |
 | A41 | Verify CFG node IDs and edge reference integrity | NOT RUN |
 | A42 | Verify the graph for a known branch fixture | NOT RUN |
 | A43 | Handle loops and self-loops correctly | NOT RUN |
@@ -172,4 +172,18 @@ A06, A09, A12, A16 and A17 remain `BLOCKED`. A31–A75 were `NOT RUN` at Part 06
 | A34 | `PASS` | Independently bounded ranges matched GNU tools on both unstripped ELF fixtures. Synthetic PE tests verified executable file-backed ranges, rejecting padding, virtual tails and permission mismatches. |
 | A35 | `BLOCKED` | GNU objdump corroborated 50 instructions. Genuine Ghidra instruction evidence is required separately. |
 
-All 168 Python contracts and both native CTests in each build profile passed in the final audit. Verified instruction-byte backing, exact and zero remaining instruction budgets and live Linux worker resource limits passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A36–A75 remain `NOT RUN`. [Part 07 development record](development/part-07.md) · [Deferred validation](deferred-runtime-validation.md)
+All 168 Python contracts and both native CTests in each build profile passed in the final audit. Verified instruction-byte backing, exact and zero remaining instruction budgets and live Linux worker resource limits passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A36–A75 were `NOT RUN` at Part 07 delivery. [Part 07 development record](development/part-07.md) · [Deferred validation](deferred-runtime-validation.md)
+
+
+## Part 08 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A35 | `BLOCKED` | Genuine Ghidra and Capstone matched 50 selected instructions across O0 and O2 in Debian. The approved isolated Ubuntu VM comparison remains pending. |
+| A36 | `PASS` | Pinned Ghidra 12.2 and Temurin 25.0.5.1+2 passed local headless runs on all three approved ELF fixtures. |
+| A37 | `PASS` | The reviewed Java exporter compiled and ran through the headless post-script lifecycle. Controlled termination passed for descendants remaining after both successful and failed launcher exits. |
+| A38 | `PASS` | All three expected O0 function entries matched independent GNU nm 2.44 observations. |
+| A39 | `PASS` | O2 results retain candidate provenance. The stripped file retains inferred candidates and lacks verified source-attributed Capstone ranges. |
+| A40 | `PASS` | A real one-second Ghidra analysis timeout and tests of missing, truncated, oversized, linked or inconsistent exports prevented returning analysis evidence. |
+
+A06, A09, A12, A16 and A17 remain `BLOCKED`. A41–A75 remain `NOT RUN`. [Part 08 development record](development/part-08.md) · [Deferred validation](deferred-runtime-validation.md)

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from contextlib import suppress
 from enum import StrEnum
 from pathlib import Path
@@ -32,7 +33,7 @@ class WorkerError(ValueError):
         super().__init__(code.value)
 
 
-def _read_output(streams, limit: int, deadline: float) -> tuple[bytes, bytes]:
+def _read_output(streams, limit: int, deadline: float, guard: Callable[[], None] | None) -> tuple[bytes, bytes]:
     output = (bytearray(), bytearray())
     total = 0
     with selectors.DefaultSelector() as selector:
@@ -40,10 +41,12 @@ def _read_output(streams, limit: int, deadline: float) -> tuple[bytes, bytes]:
             if stream is not None:
                 selector.register(stream, selectors.EVENT_READ, index)
         while selector.get_map():
+            if guard is not None:
+                guard()
             remaining = deadline - time.monotonic()
-            ready = selector.select(remaining) if remaining > 0 else ()
-            if not ready:
+            if remaining <= 0:
                 raise WorkerError(WorkerCode.WORKER_TIMEOUT)
+            ready = selector.select(min(0.1, remaining) if guard is not None else remaining)
             for key, _ in ready:
                 chunk = os.read(key.fd, min(65536, limit - total + 1))
                 if not chunk:
@@ -68,13 +71,24 @@ def _kill_and_reap(process: subprocess.Popen) -> None:
         process.wait(timeout=1)
 
 
-def collect_output(process: subprocess.Popen, limit: int, seconds: int) -> tuple[bytes, bytes, int]:
+def collect_output(process: subprocess.Popen, limit: int, seconds: int, *,
+                   guard: Callable[[], None] | None = None) -> tuple[bytes, bytes, int]:
     """Drain piped streams within a shared byte cap and deadline, then reap the child."""
     streams = process.stdout, process.stderr
     try:
         deadline = time.monotonic() + seconds
-        stdout, stderr = _read_output(streams, limit, deadline)
-        result = process.wait(timeout=max(0, deadline - time.monotonic()))
+        stdout, stderr = _read_output(streams, limit, deadline, guard)
+        while True:
+            remaining = max(0, deadline - time.monotonic())
+            try:
+                result = process.wait(timeout=min(0.1, remaining) if guard is not None else remaining)
+                break
+            except subprocess.TimeoutExpired:
+                if guard is None or time.monotonic() >= deadline:
+                    raise
+                guard()
+        if guard is not None:
+            guard()
         return stdout, stderr, result
     except subprocess.TimeoutExpired:
         _kill_and_reap(process)

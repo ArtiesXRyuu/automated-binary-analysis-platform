@@ -63,3 +63,8 @@ Static features retain the metadata adapter's structurally verified sections and
 ## Part 07 implementation boundary
 
 Disassembly starts from approved snapshot evidence and a manifest-authorized symbol identity. An independent symbol size and checked executable file mapping establish an ELF range. The bounded x86-64 worker observes instructions without inferring function boundaries. The parent checks address continuity and compares each instruction encoding against the bounded bytes read from the same verified snapshot descriptor. The existing schema carries a dedicated disassembly extension with verified range identities, requested and decoded extents, counts and partial reasons. Synthetic PE exercises the mapping and decoder contract. Production PE selection awaits independent boundary evidence. [Bounded disassembly](runbooks/disassembly.md)
+
+
+## Part 08 implementation boundary
+
+Headless analysis consumes the same approved snapshot and verified Capstone ranges in a private project. The reviewed exporter finalizes bounded JSONL, and publication depends on process success, timeout status, snapshot integrity, a final job resource check and a valid completion record with bounded rows and known address spaces. Executable file mappings independently establish address normalization. Resolved Ghidra candidates enter the existing function schema. Raw observations, file mappings, external and unresolved entries, and cross-engine comparisons remain in the namespaced extension. [Ghidra headless contract](runbooks/ghidra.md)
