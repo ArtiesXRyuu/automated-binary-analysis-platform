@@ -1,6 +1,6 @@
 # Threat model
 
-Protected assets include the host, personal data, fixture sources, job snapshots, evidence integrity, and the report reader. Entry points include manifests, input paths, binary bytes, engine output, and report text. Approved fixtures may still be malformed or misleading. The controls below are design requirements. Part 01 tests the configuration contract. Runtime enforcement remains pending.
+Protected assets include the host, personal data, fixture sources, job snapshots, evidence integrity, and the report reader. Entry points include manifests, input paths, binary bytes, engine output, and report text. Approved fixtures may still be malformed or misleading. The controls below are design requirements. The Linux Part 03 ingestion and C++17 reader controls have development evidence. VM isolation and analysis runtime controls remain pending.
 
 | Risk | Designed controls | Residual risk and verification |
 | --- | --- | --- |
@@ -14,3 +14,6 @@ Protected assets include the host, personal data, fixture sources, job snapshots
 The worker receives its read-only snapshot, required tools, and its own writable directory. The VM is the primary boundary. Workers have no access to networking, personal directories, the host Docker socket, host mounts, or credentials. Containers may add resource controls. The target binary is never executed.
 
 Check the size and contents of logs and engine outputs before they cross the VM boundary. Serve only verified, published evidence. Track publication and recovery checks in the [architecture](architecture.md) and [acceptance matrix](acceptance.md).
+
+
+Part 03 verifies manifest approval and byte limits, uses descriptor-relative no-follow resolution, and binds source bytes and SHA-256 to the same readable descriptor. It rejects a foreign or changed snapshot at integrity verification. Atomic no-replace publication and private permissions are storage controls. Protect the trusted manifest and directory ancestors from untrusted writers, and expose the verified snapshot through the isolated runtime boundary before analysis. Windows reparse-point and ACL validation is deferred. [Ingestion trust assumptions](runbooks/safe-ingestion.md) · [Deferred validation](deferred-runtime-validation.md)

@@ -1,6 +1,6 @@
 # Deferred runtime validation
 
-Part 02 source delivery is conditional. The runtime checks in this register remain open until evidence is collected in the specified environments.
+Part 02 and Part 03 source delivery have deferred runtime checks. The runtime checks in this register remain open until evidence is collected in the specified environments.
 
 ## A06 · Ubuntu VM isolation and resource allocation
 
@@ -34,4 +34,23 @@ Part 02 source delivery is conditional. The runtime checks in this register rema
 
 ## Conditional Part 03 source prerequisites
 
-After user approval, Part 03 source development can use the approved ELF fixtures from the Part 02 driver and synthetic contract-test inputs. Platform-independent reader and fixture-integrity tests can be developed and run on Linux using the verified ELF manifest. Windows reparse-point and ACL behavior requires a Windows environment. PE-specific runtime acceptance requires A09 evidence, and actual VM isolation remains mandatory for final runtime acceptance. Conditional source progression does not waive any criterion. Part 03 has not started.
+After user approval, Part 03 source development can use the approved ELF fixtures from the Part 02 driver and synthetic contract-test inputs. Platform-independent reader and fixture-integrity tests can be developed and run on Linux using the verified ELF manifest. Windows reparse-point and ACL behavior requires a Windows environment. PE-specific runtime acceptance requires A09 evidence, and actual VM isolation remains mandatory for final runtime acceptance. Conditional source progression does not waive any criterion. Part 03's Linux results are recorded in the [development report](development/part-03.md).
+
+## A12 · Windows reparse-point and ACL validation
+
+**Status:** BLOCKED for Windows. Linux traversal, direct and intermediate symlink rejection, and non-regular input handling passed in Codex. The Windows branch currently fails closed before filesystem access. A mocked platform guard does not validate Windows filesystem behavior.
+
+**Required environment:** Windows x64 with an operator-controlled NTFS fixture and job root. Use project-authored synthetic or approved fixture data. Exercise the UNC, drive-relative, device-name, alternate-stream and reparse-path policy against that environment.
+
+**Procedure and evidence**
+
+1. Add and independently review a Windows handle-based adapter. Validate each directory and file component without following reparse points. Inspect opened handles, type, file identity, and reparse tags. Never fall back to unchecked path resolution.
+2. Verify owner and effective ACLs for the trusted roots and parents. Demonstrate denial of write access to an untrusted account. Check that job ACLs keep other accounts out and that opened inputs remain read-only.
+3. Test direct symlinks, intermediate junctions, traversal and races against controlled synthetic data. Verify consistent failure codes, no unintended output publication, and preservation of unrelated files. Capture sanitized test and ACL evidence and verify a successful regular-file case.
+
+**Dependencies and closure:** Close the Windows portion of A12 only after the adapter and real Windows evidence satisfy the above checks. A09 remains required for PE fixture acceptance. A06 remains required for final isolated runtime acceptance.
+
+
+## Conditional Part 04 source prerequisites
+
+Part 04 introduces the PE metadata adapter. After user approval of Part 03, platform-independent adapter source and synthetic contract tests can proceed from the verified snapshot and checked-reader contracts. Real PE fixture validation requires A09 evidence, use of Windows secure ingestion requires A12, and isolated analysis runtime acceptance requires A06. Close each mandatory deferred criterion with genuine evidence before final release acceptance. Part 04 has not started.
