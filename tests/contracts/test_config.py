@@ -1,9 +1,14 @@
-from copy import deepcopy
-from pathlib import Path
 import tempfile
 import unittest
+from copy import deepcopy
+from pathlib import Path
 
-from src.binarylab.config import ConfigError, config_sha256, load_config, validate_config
+from src.binarylab.config import (
+    ConfigError,
+    config_sha256,
+    load_config,
+    validate_config,
+)
 
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "configs/default.toml"
 

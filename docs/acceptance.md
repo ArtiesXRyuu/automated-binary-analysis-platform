@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -9,11 +9,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A03 | Review all 15 parts and their branch mappings | PASS |
 | A04 | Test configuration limits and unknown-key rejection | PASS |
 | A05 | Verify private repository visibility, ignore rules, and secret policy | PASS |
-| A06 | Check VM isolation and resource allocation | NOT RUN |
-| A07 | Record the toolchain lock, checksums, and licenses | NOT RUN |
-| A08 | Record ELF O0/O2 build digests and compiler logs | NOT RUN |
-| A09 | Build and hash PE x64 or mark the check BLOCKED | NOT RUN |
-| A10 | Verify the fixture manifest and ground truth | NOT RUN |
+| A06 | Check VM isolation and resource allocation | BLOCKED |
+| A07 | Record the toolchain lock, checksums, and licenses | PASS |
+| A08 | Record ELF O0/O2 build digests and compiler logs | PASS |
+| A09 | Build and hash PE x64 or mark the check BLOCKED | BLOCKED |
+| A10 | Verify the fixture manifest and ground truth | PASS |
 | A11 | Reject IDs absent from the manifest | NOT RUN |
 | A12 | Test symlinks, reparse points, and path traversal | NOT RUN |
 | A13 | Prevent snapshot publication on a hash or size mismatch | NOT RUN |
@@ -86,10 +86,25 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | --- | --- | --- |
 | A01 | Reviewed README against the booklet's scope and non-goals. | The README defines approved educational use, PE32+/ELF64 x86-64 support, exclusions, and the status of runtime acceptance. |
 | A02 | Reviewed the architecture, eight ADRs, and threat model against the booklet. | The decisions cover the designated engines, reader boundary, VM, evidence publication, JSON contract, and SQLite. The six documented risks have corresponding controls and verification boundaries. |
-| A03 | Extracted the booklet with `pdftotext -layout` and compared the numbered branch mappings and Appendix B criteria. | All 15 branch mappings matched. All 75 original criterion IDs and definitions reconciled before English translation. A06–A75 remain `NOT RUN`. |
+| A03 | Extracted the booklet with `pdftotext -layout` and compared the numbered branch mappings and Appendix B criteria. | All 15 branch mappings matched. All 75 original criterion IDs and definitions reconciled before English translation. A06–A75 were `NOT RUN` at Part 01 delivery. |
 | A04 | Ran `python3 -m unittest discover -s tests/contracts -v` and `python3 -S -m unittest discover -s tests/contracts -p test_config.py`. | 18 tests passed, including 11 configuration tests and seven tests covering both Draft 2020-12 schemas. The 11 configuration tests also passed with site packages disabled. Tests covered defaults, unknown and missing keys, invalid types, negative budgets, zero timeouts and workers, networking, and effective configuration hashing. |
 | A05 | Checked GitHub repository metadata, `git ls-remote --symref origin HEAD`, `git check-ignore --stdin`, and the policy in `AGENTS.md`. | GitHub reported `private` and `main`. All 19 excluded paths and six visible paths matched expectations. The repository policy prohibits committing secrets and personal information. |
 
 The first verification recorded A05 as `FAIL` while GitHub reported public visibility. The user changed the visibility to private. The repeat and final checks both verified the private setting.
 
 See the [Part 01 development record](development/part-01.md) for commands and delivery scope. Runtime acceptance remains pending.
+
+
+## Part 02 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A06 | `BLOCKED` | All three profiles match the booklet, and the Ubuntu 24.04 [VM runbook](runbooks/vm-setup.md) is available. No access to the user's actual VM. The Codex inventory does not establish guest isolation or allocation. |
+| A07 | `PASS` | Stable Linux CPython 3.12 dependency lock resolved and checked. Installed 36 hash-checked wheels offline, and checked dependency consistency and the C++17 build. Ghidra 12.2 and Temurin 25.0.5.1+2 archive digests matched official release metadata. A target-free launch reached usage. The [tool lock](../tools.lock.json) distinguishes verified, observed-only, and unavailable tools. |
+| A08 | `PASS` | `python3 scripts/fixture.py build-elf` built O0, O2, and a separate stripped copy. GCC and reference utilities exited successfully. The local build record includes exact commands, ELF metadata, symbol references, hashes, and sizes. |
+| A09 | `BLOCKED` | The Windows pipeline is available, but the Codex environment has neither MSVC x64 nor a pre-existing verified cross-compiler. The Windows build entry point stopped with exit 2. No PE build or measured digest is available. |
+| A10 | `PASS` | The three actual approved ELF artifacts passed manifest generation and integrity verification against the unchanged schema. Source expectations, symbol observations, optimization uncertainty, and stripped limitations are documented. PE evidence awaits A09. |
+
+The complete 18-test Part 01 baseline passed. The final combined run passed 35 distinct tests with no skips and the native compile-only CTest passed. A11–A75 remain `NOT RUN`. For observed digests, commands, and environment limitations, see the [Part 02 verification record](development/part-02.md).
+
+Open environment-dependent checks and conditional Part 03 source prerequisites are recorded in the [deferred runtime validation register](deferred-runtime-validation.md).

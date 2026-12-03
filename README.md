@@ -30,9 +30,9 @@ Live malware, exploit development, binary patching, DRM or license bypass, crede
 
 ## Status
 
-**Design v0.1 · Part 01/15.** The foundation includes design documents, data contracts, and a standard-library configuration validator. The analysis engine, runtime security controls, toolchain compatibility, CLI, API, and reporting are future work. Runtime acceptance remains pending.
+**Design v0.1 · Part 02/15.** The foundation includes design documents, data contracts, and a standard-library configuration validator. Part 02 adds a Linux x86-64 dependency lock, a compile-only C++17 contract, and an educational fixture build and verification workflow. Linux fixtures were built and verified in Codex. The user's isolated Ubuntu VM and MSVC x64 build require separate verification. The analysis engine, runtime security controls, CLI, API, and reporting are future work.
 
-Run the contract tests with Python 3.11 or later. Configuration tests use the standard library. Schema tests run when `jsonschema` is available.
+Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for the locked development environment. See the [VM setup](docs/runbooks/vm-setup.md) and [fixture builds](docs/runbooks/fixture-builds.md) for operator procedures. The configuration module still uses only the standard library and supports Python 3.11.
 
 ```sh
 python3 -m unittest discover -s tests/contracts -v

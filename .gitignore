@@ -65,3 +65,11 @@ credentials.json
 *.token
 id_rsa*
 id_ed25519*
+
+# Locally downloaded tool and wheel distributions
+/wheelhouse/
+/tool-distributions/
+*.whl
+*.zip
+*.tar.gz
+*.tgz
