@@ -1,4 +1,4 @@
-"""Bounded subprocess transport for metadata workers."""
+"""Bounded subprocess transport for static analysis."""
 
 import os
 import selectors
@@ -32,20 +32,28 @@ class WorkerError(ValueError):
         super().__init__(code.value)
 
 
-def _read_output(process: subprocess.Popen, limit: int, deadline: float) -> bytes:
-    output = bytearray()
+def _read_output(streams, limit: int, deadline: float) -> tuple[bytes, bytes]:
+    output = (bytearray(), bytearray())
+    total = 0
     with selectors.DefaultSelector() as selector:
-        selector.register(process.stdout, selectors.EVENT_READ)
-        while True:
+        for index, stream in enumerate(streams):
+            if stream is not None:
+                selector.register(stream, selectors.EVENT_READ, index)
+        while selector.get_map():
             remaining = deadline - time.monotonic()
-            if remaining <= 0 or not selector.select(remaining):
+            ready = selector.select(remaining) if remaining > 0 else ()
+            if not ready:
                 raise WorkerError(WorkerCode.WORKER_TIMEOUT)
-            chunk = os.read(process.stdout.fileno(), min(65536, limit - len(output) + 1))
-            if not chunk:
-                return bytes(output)
-            output.extend(chunk)
-            if len(output) > limit:
-                raise WorkerError(WorkerCode.OUTPUT_LIMIT)
+            for key, _ in ready:
+                chunk = os.read(key.fd, min(65536, limit - total + 1))
+                if not chunk:
+                    selector.unregister(key.fileobj)
+                    continue
+                total += len(chunk)
+                if total > limit:
+                    raise WorkerError(WorkerCode.OUTPUT_LIMIT)
+                output[key.data].extend(chunk)
+    return bytes(output[0]), bytes(output[1])
 
 
 def _kill_and_reap(process: subprocess.Popen) -> None:
@@ -58,6 +66,29 @@ def _kill_and_reap(process: subprocess.Popen) -> None:
             process.kill()
     with suppress(subprocess.TimeoutExpired, OSError):
         process.wait(timeout=1)
+
+
+def collect_output(process: subprocess.Popen, limit: int, seconds: int) -> tuple[bytes, bytes, int]:
+    """Drain piped streams within a shared byte cap and deadline, then reap the child."""
+    streams = process.stdout, process.stderr
+    try:
+        deadline = time.monotonic() + seconds
+        stdout, stderr = _read_output(streams, limit, deadline)
+        result = process.wait(timeout=max(0, deadline - time.monotonic()))
+        return stdout, stderr, result
+    except subprocess.TimeoutExpired:
+        _kill_and_reap(process)
+        raise WorkerError(WorkerCode.WORKER_TIMEOUT) from None
+    except OSError:
+        _kill_and_reap(process)
+        raise WorkerError(WorkerCode.WORKER_CRASH) from None
+    except BaseException:
+        _kill_and_reap(process)
+        raise
+    finally:
+        for stream in streams:
+            if stream is not None:
+                stream.close()
 
 
 def run_worker(
@@ -77,21 +108,7 @@ def run_worker(
             )
         except OSError:
             raise WorkerError(WorkerCode.WORKER_CRASH) from None
-        try:
-            deadline = time.monotonic() + seconds
-            output = _read_output(process, output_limit, deadline)
-            result = process.wait(timeout=max(0, deadline - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            _kill_and_reap(process)
-            raise WorkerError(WorkerCode.WORKER_TIMEOUT) from None
-        except OSError:
-            _kill_and_reap(process)
-            raise WorkerError(WorkerCode.WORKER_CRASH) from None
-        except BaseException:
-            _kill_and_reap(process)
-            raise
-        finally:
-            process.stdout.close()
+        output, _, result = collect_output(process, output_limit, seconds)
         failure = {
             2: WorkerCode.PARSER_FAILURE,
             3: WorkerCode.LIEF_INCOMPATIBLE,
