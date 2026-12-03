@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -24,11 +24,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A18 | Return a safe error for a truncated PE header | PASS |
 | A19 | Reject unsupported PE machine types and magic values | PASS |
 | A20 | Test PE file-backed mappings and ambiguous spans | PASS |
-| A21 | Extract metadata from an ELF64 x86-64 fixture | NOT RUN |
-| A22 | Compare ELF headers and segments with readelf | NOT RUN |
-| A23 | Reject incorrect ELF class, endianness, and architecture | NOT RUN |
-| A24 | Test PT_LOAD mapping, BSS, and NOBITS | NOT RUN |
-| A25 | State support for sectionless ELF and extended numbering | NOT RUN |
+| A21 | Extract metadata from an ELF64 x86-64 fixture | PASS |
+| A22 | Compare ELF headers and segments with readelf | PASS |
+| A23 | Reject incorrect ELF class, endianness, and architecture | PASS |
+| A24 | Test PT_LOAD mapping, BSS, and NOBITS | PASS |
+| A25 | State support for sectionless ELF and extended numbering | PASS |
 | A26 | Normalize dependencies, imports, and exports | NOT RUN |
 | A27 | Test entropy values of 0, 8, and null | NOT RUN |
 | A28 | Verify synthetic marker counts | NOT RUN |
@@ -133,4 +133,17 @@ A06 and A09 remain `BLOCKED`. A16–A75 were `NOT RUN` at Part 03 delivery. See 
 | A19 | `PASS` | ARM64, PE32 and other unsupported magic values returned controlled errors. |
 | A20 | `PASS` | File-backed, invalid, header, empty-boundary, virtual-only, overlapping, and ambiguous mappings were exercised, including certificate file-offset alignment and disjoint bounds. |
 
-A06, A09 and A12 remain `BLOCKED`. A21–A75 remain `NOT RUN`. See the [Part 04 development record](development/part-04.md) and [deferred validation register](deferred-runtime-validation.md).
+A06, A09 and A12 remain `BLOCKED`. A21–A75 were `NOT RUN` at Part 04 delivery. See the [Part 04 development record](development/part-04.md) and [deferred validation register](deferred-runtime-validation.md).
+
+
+## Part 05 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A21 | `PASS` | Locked LIEF 0.17.6 extracted schema-valid metadata from the approved O0, O2 and stripped x86-64 ELF fixtures. All snapshot digests, sizes and inode checks passed. |
+| A22 | `PASS` | GNU readelf 2.44 matched header fields, all four `PT_LOAD` rows per fixture, all 102 section rows across the fixture family, and the independently calculated entry offsets. |
+| A23 | `PASS` | Bounded structural tests rejected ELF32, big-endian ELF, ARM and AArch64 with controlled errors. |
+| A24 | `PASS` | Positive and negative cases verified exact-end and zero-length translation, bounds, ambiguous and identical overlaps, memory-only tails and unsigned arithmetic. All three real `.bss` sections have null file spans. |
+| A25 | `PASS` | LIEF extracted a sectionless synthetic `ET_DYN` with a zero entry and observed SONAME. Extended numbering sentinels produced the stable `ELF_UNSUPPORTED_VARIANT` result. |
+
+All 127 distinct Python contracts passed in the final audit. Both native CTests passed in Debug, Release and ASan/UBSan builds. The shared PE and ELF worker failure and resource checks passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A26–A75 remain `NOT RUN`. [Part 05 development record](development/part-05.md) · [Deferred runtime validation](deferred-runtime-validation.md)

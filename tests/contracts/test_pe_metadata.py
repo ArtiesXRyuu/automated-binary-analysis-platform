@@ -5,6 +5,7 @@ import os
 import shutil
 import signal
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator
 
 from src.binarylab.adapters import _pe_worker, pe
+from src.binarylab.adapters._transport import MAX_OUTPUT_BYTES
 from src.binarylab.adapters.pe_layout import (
     UINT64_MAX,
     AddressMap,
@@ -291,7 +293,7 @@ class WorkerTests(ErrorChecks):
             self.assertEqual(_pe_worker.main(), 2)
 
     def test_spawn_failure_is_sanitized(self):
-        with patch.object(pe.subprocess, "Popen", side_effect=OSError("private diagnostic")):
+        with patch.object(subprocess, "Popen", side_effect=OSError("private diagnostic")):
             self.rejects(PeCode.WORKER_CRASH, self.run_worker)
 
     def test_worker_limit_setup_failure_is_distinct(self):
@@ -328,22 +330,22 @@ class WorkerTests(ErrorChecks):
 
     def test_timeout_and_output_limit(self):
         spawned = []
-        popen = pe.subprocess.Popen
+        popen = subprocess.Popen
 
         def capture(*args, **kwargs):
             child = popen(*args, **kwargs)
             spawned.append(child)
             return child
 
-        with patch.object(pe.subprocess, "Popen", side_effect=capture):
+        with patch.object(subprocess, "Popen", side_effect=capture):
             self.rejects(PeCode.WORKER_TIMEOUT, self.run_test_script,
                          "import time\ntime.sleep(3)\n")
             self.limits["report_bytes"] = 30
             self.rejects(PeCode.OUTPUT_LIMIT, self.run_test_script,
                          "import time\nprint('x' * 100, flush=True)\ntime.sleep(3)\n")
-            self.limits["report_bytes"] = 2 * pe.MAX_OUTPUT_BYTES
+            self.limits["report_bytes"] = 2 * MAX_OUTPUT_BYTES
             self.rejects(PeCode.OUTPUT_LIMIT, self.run_test_script,
-                         f"import time\nprint('x' * {pe.MAX_OUTPUT_BYTES + 1}, flush=True)\ntime.sleep(3)\n")
+                         f"import time\nprint('x' * {MAX_OUTPUT_BYTES + 1}, flush=True)\ntime.sleep(3)\n")
         for child in spawned:
             self.assertEqual(child.poll(), -signal.SIGKILL)
             self.assertTrue(child.stdout.closed)

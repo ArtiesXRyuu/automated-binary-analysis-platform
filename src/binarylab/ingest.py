@@ -129,6 +129,21 @@ def ingest_fixture(fixture_id: str, *, repository: Path, config: dict) -> Ingest
     )
 
 
+def require_snapshot_approval(evidence: IngestionEvidence, repository: Path) -> None:
+    """Match an existing snapshot's identity to the current trusted manifest."""
+    if not isinstance(evidence.fixture_id, str):
+        raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH)
+    with _posix.repository(repository) as root:
+        approved = load_fixture(root, evidence.fixture_id)
+    if (
+        approved.size_bytes != evidence.size_bytes
+        or "sha256:" + approved.sha256 != evidence.binary_id
+        or approved.format != evidence.declared_format
+        or approved.architecture != evidence.declared_architecture
+    ):
+        raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH)
+
+
 def verify_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict) -> None:
     """Verify the bounded bytes at the canonical job path against recorded evidence."""
     with open_verified_snapshot(evidence, repository=repository, config=config):

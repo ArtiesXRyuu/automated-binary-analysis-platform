@@ -16,7 +16,7 @@ The goal is to report the structure, dependencies, inferred functions, and contr
 | Windows | PE32+ (`PE64`) | x86-64 | Little-endian | File offset, PE RVA |
 | Linux | ELF64 | x86-64 | Little-endian | File offset, ELF link-time VA |
 
-The first release excludes PE32/x86, ELF32, big-endian files, ARM/MIPS, Mach-O, .NET IL, and packed or obfuscated files. Function boundaries, indirect targets, and graph coverage may remain uncertain in static analysis. Windows reparse-point handling and ELF sectionless and extended numbering behavior require later validation.
+The first release excludes PE32/x86, ELF32, big-endian files, ARM/MIPS, Mach-O, .NET IL, and packed or obfuscated files. Function boundaries, indirect targets, and graph coverage may remain uncertain in static analysis. Windows reparse-point handling requires later validation. The ELF adapter supports sectionless inputs that satisfy the checked layout and rejects extended numbering.
 
 ## Architecture and trust boundary
 
@@ -30,9 +30,9 @@ Live malware, exploit development, binary patching, DRM or license bypass, crede
 
 ## Status
 
-**Design v0.1 · Part 04/15.** The Linux foundation includes an approved fixture build and verification workflow, descriptor-based ingestion, job-private snapshots, a C++17 checked reader, and a bounded PE32+ metadata adapter that passes the verified read-only snapshot descriptor to LIEF. The PE adapter has synthetic LIEF evidence and awaits approved compiler-generated PE fixtures and independent comparison. Windows secure-open and PE fixture evidence remain pending, as does validation of the user's isolated Ubuntu VM. Analysis engines, CLI, API, and reporting are future work.
+**Design v0.1 · Part 05/15.** The Linux foundation includes approved fixture verification, descriptor-based ingestion, job-private snapshots, a C++17 checked reader, and bounded PE32+ and ELF64 LIEF metadata adapters. All three approved ELF builds passed field-level GNU reference comparisons in the final Part 05 audit. The shared worker controls were verified with synthetic PE and ELF inputs. Real PE fixture evidence, Windows secure-open and the isolated Ubuntu VM remain pending. Disassembly, CLI, API and reporting are future work.
 
-Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for the locked development environment. See the [VM setup](docs/runbooks/vm-setup.md) and [fixture builds](docs/runbooks/fixture-builds.md) for operator procedures. See [approved fixture ingestion](docs/runbooks/safe-ingestion.md) and [PE metadata](docs/runbooks/pe-metadata.md) for the internal workflow. The configuration module still uses only the standard library and supports Python 3.11.
+Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for the locked development environment. See the [VM setup](docs/runbooks/vm-setup.md) and [fixture builds](docs/runbooks/fixture-builds.md) for operator procedures. See [approved fixture ingestion](docs/runbooks/safe-ingestion.md), [PE metadata](docs/runbooks/pe-metadata.md) and [ELF metadata](docs/runbooks/elf-metadata.md) for the internal workflow. The configuration module still uses only the standard library and supports Python 3.11.
 
 ```sh
 python3 -m unittest discover -s tests/contracts -v

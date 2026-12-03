@@ -3,13 +3,6 @@
 import io
 import json
 import os
-import selectors
-import signal
-import subprocess
-import sys
-import tempfile
-import time
-from contextlib import suppress
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -21,82 +14,22 @@ from .. import _posix
 from ..config import ConfigError, validate_config
 from ..errors import IngestError
 from ..evidence import IngestionEvidence
-from ..ingest import ingest_fixture, open_verified_snapshot
-from ..manifest import _read_json, _unique_keys, load_fixture
+from ..ingest import ingest_fixture, open_verified_snapshot, require_snapshot_approval
+from ..manifest import _read_json, _unique_keys
+from ._span import address as _address
+from ._span import span as _span
+from ._transport import MAX_SNAPSHOT_BYTES, WorkerError, run_worker
 from .pe_layout import SECURITY, Layout, PeCode, PeError, preflight
 
 _WORKER = Path(__file__).with_name("_pe_worker.py")
-MAX_SNAPSHOT_BYTES = 32 * 1024 * 1024
-MAX_OUTPUT_BYTES = 1024 * 1024
-MAX_WORKER_SECONDS = 30
-
-
-def _read_output(process: subprocess.Popen, limit: int, deadline: float) -> bytes:
-    output = bytearray()
-    with selectors.DefaultSelector() as selector:
-        selector.register(process.stdout, selectors.EVENT_READ)
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0 or not selector.select(remaining):
-                raise PeError(PeCode.WORKER_TIMEOUT)
-            chunk = os.read(process.stdout.fileno(), min(65536, limit - len(output) + 1))
-            if not chunk:
-                return bytes(output)
-            output.extend(chunk)
-            if len(output) > limit:
-                raise PeError(PeCode.OUTPUT_LIMIT)
-
-
-def _kill_and_reap(process: subprocess.Popen) -> None:
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    except OSError:
-        with suppress(OSError):
-            process.kill()
-    with suppress(subprocess.TimeoutExpired, OSError):
-        process.wait(timeout=1)
 
 
 def _run_worker(snapshot: int, digest: str, layout: Layout, limits: dict) -> bytes:
-    seconds = min(limits["job_seconds"], MAX_WORKER_SECONDS)
-    output_limit = min(limits["report_bytes"], MAX_OUTPUT_BYTES)
-    with tempfile.TemporaryDirectory(prefix="binarylab-pe-") as cwd:
-        try:
-            process = subprocess.Popen(
-                [sys.executable, "-I", "-B", str(_WORKER), str(layout.address_map.file_size),
-                 str(len(layout.address_map.sections)), str(len(layout.directories)), str(seconds),
-                 digest],
-                stdin=snapshot, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=cwd,
-                env={"LC_ALL": "C"}, start_new_session=True, close_fds=True,
-            )
-        except OSError:
-            raise PeError(PeCode.WORKER_CRASH) from None
-        try:
-            deadline = time.monotonic() + seconds
-            output = _read_output(process, output_limit, deadline)
-            result = process.wait(timeout=max(0, deadline - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            _kill_and_reap(process)
-            raise PeError(PeCode.WORKER_TIMEOUT) from None
-        except OSError:
-            _kill_and_reap(process)
-            raise PeError(PeCode.WORKER_CRASH) from None
-        except BaseException:
-            _kill_and_reap(process)
-            raise
-        finally:
-            process.stdout.close()
-        failure = {
-            2: PeCode.PARSER_FAILURE,
-            3: PeCode.LIEF_INCOMPATIBLE,
-            4: PeCode.SNAPSHOT_INTEGRITY,
-            5: PeCode.WORKER_RESOURCE_UNAVAILABLE,
-        }
-        if result:
-            raise PeError(failure.get(result, PeCode.WORKER_CRASH))
-        return output
+    try:
+        return run_worker(_WORKER, snapshot, digest, layout.address_map.file_size,
+                          len(layout.address_map.sections), len(layout.directories), limits)
+    except WorkerError as error:
+        raise PeError(PeCode("PE_" + error.code)) from None
 
 
 def _check_observation(raw: bytes, layout: Layout) -> None:
@@ -107,16 +40,6 @@ def _check_observation(raw: bytes, layout: Layout) -> None:
             raise ValueError
     except (ValueError, RecursionError):
         raise PeError(PeCode.INVALID_RESPONSE) from None
-
-
-def _address(space: str, number: int) -> dict:
-    return {"space": space, "value": hex(number)}
-
-
-def _span(space: str, start: int, size: int) -> dict | None:
-    if not size:
-        return None
-    return {"start": _address(space, start), "size_bytes": size}
 
 
 def _normalize(layout: Layout, evidence: IngestionEvidence) -> dict:
@@ -188,20 +111,6 @@ def analyze_fixture(fixture_id: str, *, repository: Path, config: dict) -> dict:
     return analyze_snapshot(evidence, repository=repository, config=config)
 
 
-def _check_approval(evidence: IngestionEvidence, repository: Path) -> None:
-    if not isinstance(evidence.fixture_id, str):
-        raise PeError(PeCode.SNAPSHOT_INTEGRITY)
-    with _posix.repository(repository) as root:
-        approved = load_fixture(root, evidence.fixture_id)
-    if (
-        approved.size_bytes != evidence.size_bytes
-        or "sha256:" + approved.sha256 != evidence.binary_id
-        or approved.format != evidence.declared_format
-        or approved.architecture != evidence.declared_architecture
-    ):
-        raise PeError(PeCode.SNAPSHOT_INTEGRITY)
-
-
 def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict) -> dict:
     """Analyze trusted ingestion evidence without accepting a file path."""
     if evidence.declared_format != "PE64" or evidence.declared_architecture != "x86_64":
@@ -218,7 +127,7 @@ def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: d
     if type(evidence.size_bytes) is int and evidence.size_bytes > file_limit:
         raise PeError(PeCode.FILE_LIMIT)
     try:
-        _check_approval(evidence, repository)
+        require_snapshot_approval(evidence, repository)
         with (
             io.BytesIO() as output,
             open_verified_snapshot(evidence, repository=repository, config=config, output=output) as fd,
