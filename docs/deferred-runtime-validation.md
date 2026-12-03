@@ -81,3 +81,8 @@ After user approval of Part 04, the Part 05 source and contract tests can use th
 ## Conditional Part 06 source prerequisites
 
 Part 06 source work requires user approval of Part 05. Use the locked environment, all three verified ELF fixtures, the existing PE and ELF metadata contracts, and the independently checked snapshots. Reverify the manifest and effective configuration in the working environment. Use the recorded static reference observations as a baseline. Real PE validation still requires A09, A16 and A17, and Windows secure intake requires A12. The final offline runtime requires A06. These requirements remain open during conditional source progression.
+
+
+## Conditional Part 07 source prerequisites
+
+Part 07 source work requires Part 06 review and approval. Reuse the locked environment, manifest-approved fixtures and Part 03 snapshot contract. Capstone work requires the independently verified executable file spans and the existing instruction and resource budgets. The final static-feature audit repeated the three ELF comparisons and synthetic PE checks. These observations establish a Linux ELF baseline and a synthetic PE regression baseline. Real compiler-generated PE feature validation remains deferred with A09, A16 and A17. Windows secure-open and isolated Ubuntu runtime validation remain open as A12 and A06. [Part 06 development record](development/part-06.md)

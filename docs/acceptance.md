@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A23 | Reject incorrect ELF class, endianness, and architecture | PASS |
 | A24 | Test PT_LOAD mapping, BSS, and NOBITS | PASS |
 | A25 | State support for sectionless ELF and extended numbering | PASS |
-| A26 | Normalize dependencies, imports, and exports | NOT RUN |
-| A27 | Test entropy values of 0, 8, and null | NOT RUN |
-| A28 | Verify synthetic marker counts | NOT RUN |
-| A29 | Display non-UTF-8 and control characters safely | NOT RUN |
-| A30 | Verify feature provenance and partial-result semantics | NOT RUN |
+| A26 | Normalize dependencies, imports, and exports | PASS |
+| A27 | Test entropy values of 0, 8, and null | PASS |
+| A28 | Verify synthetic marker counts | PASS |
+| A29 | Display non-UTF-8 and control characters safely | PASS |
+| A30 | Verify feature provenance and partial-result semantics | PASS |
 | A31 | Test Capstone with a synthetic mov/ret fixture | NOT RUN |
 | A32 | Enforce decode ranges and instruction limits | NOT RUN |
 | A33 | Return partial results for truncated instructions | NOT RUN |
@@ -146,4 +146,17 @@ A06, A09 and A12 remain `BLOCKED`. A21–A75 were `NOT RUN` at Part 04 delivery.
 | A24 | `PASS` | Positive and negative cases verified exact-end and zero-length translation, bounds, ambiguous and identical overlaps, memory-only tails and unsigned arithmetic. All three real `.bss` sections have null file spans. |
 | A25 | `PASS` | LIEF extracted a sectionless synthetic `ET_DYN` with a zero entry and observed SONAME. Extended numbering sentinels produced the stable `ELF_UNSUPPORTED_VARIANT` result. |
 
-All 127 distinct Python contracts passed in the final audit. Both native CTests passed in Debug, Release and ASan/UBSan builds. The shared PE and ELF worker failure and resource checks passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A26–A75 remain `NOT RUN`. [Part 05 development record](development/part-05.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+All 127 distinct Python contracts passed in the final audit. Both native CTests passed in Debug, Release and ASan/UBSan builds. The shared PE and ELF worker failure and resource checks passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A26–A75 were `NOT RUN` at Part 05 delivery. [Part 05 development record](development/part-05.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+
+
+## Part 06 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A26 | `PASS` | All three approved ELF builds matched GNU readelf for static libraries and dynamic symbol roles. Actual LIEF parsed named, ordinal and forwarded records from an inert PE structure. PE delay-load is explicitly unsupported. Exact duplicates normalize deterministically, and same-name symbols preserve distinct source positions. Real PE evidence remains deferred. |
+| A27 | `PASS` | Contracts verified 0, 8, null and a mixed distribution. Independent reference calculations matched 96 nonempty ELF samples. NOBITS remained null with zero sampled bytes. |
+| A28 | `PASS` | Synthetic tests verified exact case, adjacent, absent and truncated markers, including a match across a 64 KiB position. Both real ELF marker counts were zero in all three files. |
+| A29 | `PASS` | Contracts verified unavailable invalid UTF-8, overlong and missing values, reversible escaping of controls and distinct literal escapes. Actual PE evidence showed an escaped control and partial coverage when LIEF discarded a malformed import. Noncanonical worker display values are rejected. |
+| A30 | `PASS` | Offline validation and contract tests verified subject identity, provenance, source versions and scopes, and complete, partial and unknown feature results within a partial run. |
+
+A06, A09, A12, A16 and A17 remain `BLOCKED`. A31–A75 remain `NOT RUN`. [Part 06 development record](development/part-06.md) · [Deferred runtime validation](deferred-runtime-validation.md)

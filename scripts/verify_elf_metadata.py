@@ -6,6 +6,11 @@ import re
 import subprocess
 from pathlib import Path
 
+from src.binarylab.adapters._transport import (
+    MAX_OUTPUT_BYTES,
+    WorkerError,
+    collect_output,
+)
 from src.binarylab.adapters.elf import analyze_snapshot
 from src.binarylab.config import config_sha256, load_config
 from src.binarylab.ingest import ingest_fixture, open_verified_snapshot
@@ -20,10 +25,18 @@ SYMBOLS = {"classify", "sum_small", "main"}
 def run(command, fd=None):
     # The references reopen the pinned snapshot descriptor. The caller's file name is unused.
     args = (*command, f"/proc/self/fd/{fd}") if fd is not None else command
-    process = subprocess.run(args, capture_output=True, check=True, text=True, encoding="utf-8",
-                             timeout=10, pass_fds=() if fd is None else (fd,),
-                             env={"LC_ALL": "C", "PATH": os.defpath})
-    return process.stdout, process.stderr, process.returncode
+    try:
+        process = subprocess.Popen(
+            args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            pass_fds=() if fd is None else (fd,), env={"LC_ALL": "C", "PATH": os.defpath},
+            start_new_session=True, close_fds=True,
+        )
+        stdout, stderr, status = collect_output(process, MAX_OUTPUT_BYTES, 10)
+        if status:
+            raise ValueError(f"REFERENCE_TOOL_EXIT_{status}")
+        return stdout.decode("utf-8"), stderr.decode("utf-8"), status
+    except WorkerError as error:
+        raise ValueError("REFERENCE_" + error.code) from None
 
 
 def compare(fixture, field, observed, reference):
