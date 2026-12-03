@@ -1,0 +1,2 @@
+# The approved source digest is over the exact LF-terminated bytes.
+fixtures/src/score.c text eol=lf

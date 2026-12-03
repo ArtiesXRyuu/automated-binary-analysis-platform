@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "binarylab"
+version = "0.1.0"
+description = "Static binary analysis development foundation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["jsonschema>=4.23,<5"]
+
+[project.optional-dependencies]
+analysis = ["lief>=0.16,<1", "capstone>=5,<6", "networkx>=3.4,<4", "pydantic>=2.10,<3"]
+reporting = ["fastapi>=0.115,<1", "jinja2>=3.1,<4", "uvicorn>=0.34,<1"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+build = ["setuptools==80.9.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["binarylab*"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+prerelease = "disallow"
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true

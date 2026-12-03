@@ -1,24 +1,468 @@
 {
   "lock_version": 1,
-  "status": "NOT VERIFIED",
+  "status": "PARTIAL",
+  "verification_scope": "Codex Debian Linux x86-64. Ubuntu VM and Windows/MSVC remain unverified.",
+  "python_lock": "uv.lock",
   "tools": [
-    {"name": "Python", "candidate_version": "3.12", "status": "NOT VERIFIED"},
-    {"name": "C++ language standard", "candidate_version": "C++17", "status": "NOT VERIFIED"},
-    {"name": "GCC", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Clang", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "MSVC x64", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "CMake / CTest", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "LIEF", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Capstone", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Ghidra", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "JDK", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "NetworkX", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Pydantic", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "SQLite", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "FastAPI", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Jinja2", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "pytest", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "Ruff", "candidate_version": null, "status": "NOT VERIFIED"},
-    {"name": "mypy", "candidate_version": null, "status": "NOT VERIFIED"}
+    {
+      "name": "Python",
+      "candidate_version": "3.12",
+      "selected_version": null,
+      "official_url": "https://www.python.org/downloads/release/python-31214/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "PSF-2.0 and bundled component licenses",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "3.12.14",
+      "verification_method": "python3 --version",
+      "status": "OBSERVED",
+      "limitations": "Pre-existing Codex CPython. Upstream archive was not used to install it."
+    },
+    {
+      "name": "C++ language standard",
+      "candidate_version": "C++17",
+      "selected_version": "C++17",
+      "official_url": "https://www.iso.org/standard/68564.html",
+      "supported_platforms": [
+        "Linux x86-64",
+        "Windows x64"
+      ],
+      "license": "ISO specification",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "C++17",
+      "verification_method": "CMake and CTest compile-only contract",
+      "status": "VERIFIED",
+      "limitations": "GCC verified. Clang and MSVC were not exercised."
+    },
+    {
+      "name": "GCC / G++",
+      "candidate_version": "14.2.0",
+      "selected_version": null,
+      "official_url": "https://packages.debian.org/trixie/gcc-14",
+      "supported_platforms": [
+        "Debian 13 x86-64 (observed)"
+      ],
+      "license": "GPL-3.0-or-later with GCC Runtime Library Exception where applicable",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "14.2.0-19",
+      "verification_method": "Debian package metadata, compiler version, and actual builds",
+      "status": "OBSERVED",
+      "limitations": "Pre-existing Debian packages. No installation archive was retained."
+    },
+    {
+      "name": "Clang",
+      "candidate_version": null,
+      "selected_version": null,
+      "official_url": "https://releases.llvm.org/",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": null,
+      "verification_method": null,
+      "status": "NOT VERIFIED",
+      "limitations": "Optional alternative unavailable on Codex."
+    },
+    {
+      "name": "MSVC x64",
+      "candidate_version": null,
+      "selected_version": null,
+      "official_url": "https://visualstudio.microsoft.com/downloads/",
+      "supported_platforms": [
+        "Windows x64"
+      ],
+      "license": "Microsoft Visual Studio license terms",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": null,
+      "verification_method": null,
+      "status": "NOT VERIFIED",
+      "limitations": "Windows compiler not accessible."
+    },
+    {
+      "name": "MinGW-w64 x64",
+      "candidate_version": null,
+      "selected_version": null,
+      "official_url": "https://www.mingw-w64.org/",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "Mixed licenses (MinGW-w64 runtime and compiler distribution)",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": null,
+      "verification_method": null,
+      "status": "NOT VERIFIED",
+      "limitations": "No pre-existing verified cross toolchain available."
+    },
+    {
+      "name": "GNU Binutils",
+      "candidate_version": "2.44",
+      "selected_version": null,
+      "official_url": "https://packages.debian.org/trixie/binutils",
+      "supported_platforms": [
+        "Debian 13 x86-64 (observed)"
+      ],
+      "license": "GPL-3.0-or-later with component exceptions",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "2.44-3",
+      "verification_method": "Debian package metadata, version and ELF evidence",
+      "status": "OBSERVED",
+      "limitations": "Includes ld, readelf, nm, and strip. No archived package."
+    },
+    {
+      "name": "file",
+      "candidate_version": "5.46",
+      "selected_version": null,
+      "official_url": "https://packages.debian.org/trixie/file",
+      "supported_platforms": [
+        "Debian 13 x86-64 (observed)"
+      ],
+      "license": "BSD-2-Clause",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "1:5.46-5",
+      "verification_method": "Debian package metadata, version and ELF fixture checks",
+      "status": "OBSERVED",
+      "limitations": "Pre-existing installation. No archived package."
+    },
+    {
+      "name": "Git",
+      "candidate_version": "2.56.1",
+      "selected_version": null,
+      "official_url": "https://git-scm.com/",
+      "supported_platforms": [
+        "Debian 13 x86-64 (observed)"
+      ],
+      "license": "GPL-2.0-only",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "2.56.1",
+      "verification_method": "git --version and repository preflight",
+      "status": "OBSERVED",
+      "limitations": "Pre-existing executable."
+    },
+    {
+      "name": "CMake / CTest",
+      "candidate_version": null,
+      "selected_version": "4.2.1",
+      "official_url": "https://pypi.org/project/cmake/4.2.1/",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "BSD-3-Clause (CMake), Apache-2.0 (wheel packaging)",
+      "artifact_url": "https://files.pythonhosted.org/packages/28/19/b54ff2e03946beeef785e6407d965a9493d26c50dd1aa09ffc7b53fbf9a5/cmake-4.2.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "publisher_sha256": "6333a2b16e1d55373419b9c1572a155b315bfb9d834fbdbba0f7d3428437c785",
+      "local_sha256": "6333a2b16e1d55373419b9c1572a155b315bfb9d834fbdbba0f7d3428437c785",
+      "installed_version": "4.2.1",
+      "verification_method": "PyPI wheel SHA-256 and local version probe",
+      "status": "VERIFIED",
+      "limitations": "Compiled C++17 with GCC and ran the compile-only CTest on Codex."
+    },
+    {
+      "name": "Ninja",
+      "candidate_version": null,
+      "selected_version": "1.13.0",
+      "official_url": "https://pypi.org/project/ninja/1.13.0/",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/ed/de/0e6edf44d6a04dabd0318a519125ed0415ce437ad5a1ec9b9be03d9048cf/ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "publisher_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+      "local_sha256": "fb46acf6b93b8dd0322adc3a4945452a4e774b75b91293bafcc7b7f8e6517dfa",
+      "installed_version": "1.13.0.git.kitware.jobserver-pipe-1",
+      "verification_method": "PyPI wheel SHA-256 and local version probe",
+      "status": "VERIFIED",
+      "limitations": "PyPI distribution version and executable version string differ by the wheel build suffix."
+    },
+    {
+      "name": "uv",
+      "candidate_version": null,
+      "selected_version": "0.13.9",
+      "official_url": "https://pypi.org/project/uv/0.13.9/",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "MIT OR Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/3d/aa/26d64642d808de4a652579ef950d7cd2d37f080a8babf9c67c6b75fc4c3f/uv-0.13.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "publisher_sha256": "d7f459fe4fd247d830351c75686d3996ace3c6f3f728eb0e85a30b7ada0cef19",
+      "local_sha256": "d7f459fe4fd247d830351c75686d3996ace3c6f3f728eb0e85a30b7ada0cef19",
+      "installed_version": "0.13.9",
+      "verification_method": "PyPI wheel SHA-256 and local version probe",
+      "status": "VERIFIED",
+      "limitations": "Official wheel matched. The same-version pre-existing executable resolved and checked the lock."
+    },
+    {
+      "name": "Ghidra",
+      "candidate_version": null,
+      "selected_version": "12.2",
+      "official_url": "https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.2_build",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "Apache-2.0 and bundled component notices",
+      "artifact_url": "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip",
+      "publisher_sha256": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
+      "local_sha256": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
+      "installed_version": "12.2",
+      "verification_method": "Official release asset SHA-256 match and target-free launcher probe",
+      "status": "VERIFIED",
+      "limitations": "Official GettingStarted requires a 64-bit JDK 25. Launcher printed usage without a target."
+    },
+    {
+      "name": "JDK",
+      "candidate_version": null,
+      "selected_version": "25.0.5.1+2",
+      "official_url": "https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2",
+      "supported_platforms": [
+        "Linux x86-64"
+      ],
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "artifact_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+      "publisher_sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+      "local_sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+      "installed_version": "Temurin 25.0.5.1+2",
+      "verification_method": "Official release asset SHA-256 match and target-free launcher probe",
+      "status": "VERIFIED",
+      "limitations": "Verified Adoptium x64 Linux release, java and javac versions, and Ghidra startup."
+    },
+    {
+      "name": "LIEF",
+      "candidate_version": null,
+      "selected_version": "0.17.6",
+      "official_url": "https://pypi.org/project/lief/0.17.6/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/6b/9f/77ca67789fda7fee355c8b4e6c58c0717fa4c5c3c5a4272777eb993df172/lief-0.17.6-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "publisher_sha256": "1df9b22f3851de7d0e86a8731ad07e47ca562ebe430605d90aecfcd6d20125d0",
+      "local_sha256": "1df9b22f3851de7d0e86a8731ad07e47ca562ebe430605d90aecfcd6d20125d0",
+      "installed_version": "0.17.6",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "Capstone",
+      "candidate_version": null,
+      "selected_version": "5.0.9",
+      "official_url": "https://pypi.org/project/capstone/5.0.9/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "BSD-3-Clause",
+      "artifact_url": "https://files.pythonhosted.org/packages/d1/39/17747862222bb062e86b501f1f148d5ff589b77908b080d30f7f085cbfb7/capstone-5.0.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "publisher_sha256": "273fd8d747d2e35c88f91450be51a603ecfaafb00d96d9f315dcb8689c86193e",
+      "local_sha256": "273fd8d747d2e35c88f91450be51a603ecfaafb00d96d9f315dcb8689c86193e",
+      "installed_version": "5.0.9",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "NetworkX",
+      "candidate_version": null,
+      "selected_version": "3.7",
+      "official_url": "https://pypi.org/project/networkx/3.7/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "BSD-3-Clause",
+      "artifact_url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl",
+      "publisher_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "local_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "installed_version": "3.7",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "Pydantic",
+      "candidate_version": null,
+      "selected_version": "2.14.4",
+      "official_url": "https://pypi.org/project/pydantic/2.14.4/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+      "publisher_sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "local_sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "installed_version": "2.14.4",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "SQLite",
+      "candidate_version": null,
+      "selected_version": null,
+      "official_url": "https://sqlite.org/download.html",
+      "supported_platforms": [
+        "Debian 13 x86-64 (observed)"
+      ],
+      "license": "Public domain",
+      "artifact_url": null,
+      "publisher_sha256": null,
+      "local_sha256": null,
+      "installed_version": "3.53.1",
+      "verification_method": "Python sqlite3.sqlite_version",
+      "status": "OBSERVED",
+      "limitations": "Bundled in the observed Python runtime."
+    },
+    {
+      "name": "FastAPI",
+      "candidate_version": null,
+      "selected_version": "0.165.0",
+      "official_url": "https://pypi.org/project/fastapi/0.165.0/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl",
+      "publisher_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+      "local_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+      "installed_version": "0.165.0",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "Jinja2",
+      "candidate_version": null,
+      "selected_version": "3.1.6",
+      "official_url": "https://pypi.org/project/jinja2/3.1.6/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "BSD-3-Clause",
+      "artifact_url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+      "publisher_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "local_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "installed_version": "3.1.6",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "Uvicorn",
+      "candidate_version": null,
+      "selected_version": "0.55.0",
+      "official_url": "https://pypi.org/project/uvicorn/0.55.0/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "BSD-3-Clause",
+      "artifact_url": "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl",
+      "publisher_sha256": "bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d",
+      "local_sha256": "bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d",
+      "installed_version": "0.55.0",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "pytest",
+      "candidate_version": null,
+      "selected_version": "9.2.0",
+      "official_url": "https://pypi.org/project/pytest/9.2.0/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+      "publisher_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "local_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "installed_version": "9.2.0",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "Ruff",
+      "candidate_version": null,
+      "selected_version": "0.17.6",
+      "official_url": "https://pypi.org/project/ruff/0.17.6/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/be/48/3df7d81249fd69ee6a49519b149fb5d11e13118fd7d0e8d65329a237087b/ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "publisher_sha256": "aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4",
+      "local_sha256": "aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4",
+      "installed_version": "0.17.6",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "mypy",
+      "candidate_version": null,
+      "selected_version": "2.4.1",
+      "official_url": "https://pypi.org/project/mypy/2.4.1/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/5d/b8/7313212b29de570c25c9859d7c8e4ef2251a6d34338a1e20031d94297721/mypy-2.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "publisher_sha256": "a20ff6cd2af7a670c64f089bfa5fbcebe8ff3bf896c5e6ac7c9862c7960e4494",
+      "local_sha256": "a20ff6cd2af7a670c64f089bfa5fbcebe8ff3bf896c5e6ac7c9862c7960e4494",
+      "installed_version": "2.4.1",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "jsonschema",
+      "candidate_version": null,
+      "selected_version": "4.26.0",
+      "official_url": "https://pypi.org/project/jsonschema/4.26.0/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+      "publisher_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "local_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "installed_version": "4.26.0",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "setuptools",
+      "candidate_version": null,
+      "selected_version": "80.9.0",
+      "official_url": "https://pypi.org/project/setuptools/80.9.0/",
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "license": "MIT",
+      "artifact_url": "https://files.pythonhosted.org/packages/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl",
+      "publisher_sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+      "local_sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+      "installed_version": "80.9.0",
+      "verification_method": "uv.lock and PyPI wheel SHA-256",
+      "status": "VERIFIED",
+      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    }
   ]
 }

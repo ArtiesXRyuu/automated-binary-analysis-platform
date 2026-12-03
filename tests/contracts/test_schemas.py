@@ -1,8 +1,8 @@
 """Exercise document shapes in memory without producing analysis evidence."""
 
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 try:
     from jsonschema import Draft202012Validator, FormatChecker
