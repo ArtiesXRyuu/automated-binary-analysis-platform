@@ -38,3 +38,8 @@ flowchart TD
 Publication requires schema and cross-field validation. A same-filesystem rename publishes the job-specific staging directory. SQLite indexes the package after publication is verified. Reconciliation checks the published manifest after interruption. The read-only API resolves published run IDs and accepts neither arbitrary paths nor analysis commands.
 
 Planned source directories are `src/binarylab/` for Python adapters and services, `native/` for the checked reader, `ghidra_scripts/` for exports, `fixtures/` for educational sources and ground-truth references, and `tests/` for tests. Jobs, logs, and generated local files stay in the ignored `workspace/` directory.
+
+
+## Part 03 implementation boundary
+
+Python resolves the approved fixture ID, validates the trusted manifest and opens the source by Linux directory descriptors. It publishes a verified snapshot atomically under the run ID. Only the snapshot enters the future reader or worker boundary. Ingestion evidence records content identity and declared metadata. Native reads validate the verified file size, range and destination buffer in a separate C++17 library. Signature recognition does not establish PE/ELF validity or architecture. The versioned JSON/CLI process contract remains the integration boundary. [Ingestion and reader contract](runbooks/safe-ingestion.md)

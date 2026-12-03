@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -14,11 +14,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A08 | Record ELF O0/O2 build digests and compiler logs | PASS |
 | A09 | Build and hash PE x64 or mark the check BLOCKED | BLOCKED |
 | A10 | Verify the fixture manifest and ground truth | PASS |
-| A11 | Reject IDs absent from the manifest | NOT RUN |
-| A12 | Test symlinks, reparse points, and path traversal | NOT RUN |
-| A13 | Prevent snapshot publication on a hash or size mismatch | NOT RUN |
-| A14 | Test C++ boundaries, overflow, and zero-length input | NOT RUN |
-| A15 | Verify input immutability, size limits, and cleanup | NOT RUN |
+| A11 | Reject IDs absent from the manifest | PASS |
+| A12 | Test symlinks, reparse points, and path traversal | BLOCKED |
+| A13 | Prevent snapshot publication on a hash or size mismatch | PASS |
+| A14 | Test C++ boundaries, overflow, and zero-length input | PASS |
+| A15 | Verify input immutability, size limits, and cleanup | PASS |
 | A16 | Extract metadata from a real PE x64 fixture | NOT RUN |
 | A17 | Match PE entry RVA and section offsets against a reference | NOT RUN |
 | A18 | Return a safe error for a truncated PE header | NOT RUN |
@@ -105,6 +105,19 @@ See the [Part 01 development record](development/part-01.md) for commands and de
 | A09 | `BLOCKED` | The Windows pipeline is available, but the Codex environment has neither MSVC x64 nor a pre-existing verified cross-compiler. The Windows build entry point stopped with exit 2. No PE build or measured digest is available. |
 | A10 | `PASS` | The three actual approved ELF artifacts passed manifest generation and integrity verification against the unchanged schema. Source expectations, symbol observations, optimization uncertainty, and stripped limitations are documented. PE evidence awaits A09. |
 
-The complete 18-test Part 01 baseline passed. The final combined run passed 35 distinct tests with no skips and the native compile-only CTest passed. A11–A75 remain `NOT RUN`. For observed digests, commands, and environment limitations, see the [Part 02 verification record](development/part-02.md).
+The complete 18-test Part 01 baseline passed. The final combined run passed 35 distinct tests with no skips and the native compile-only CTest passed. A11–A75 were `NOT RUN` at Part 02 delivery. For observed digests, commands, and environment limitations, see the [Part 02 verification record](development/part-02.md).
 
 Open environment-dependent checks and conditional Part 03 source prerequisites are recorded in the [deferred runtime validation register](deferred-runtime-validation.md).
+
+
+## Part 03 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A11 | `PASS` | Accepted trusted IDs and rejected unknown and duplicate IDs, invalid authorization, malformed and oversized JSON, and incompatible manifest fields. |
+| A12 | `BLOCKED` | Linux passed absolute and traversal path rejection, descriptor pinning, intermediate and direct symlink rejection, invalid permissions, and special-file rejection. Real Windows reparse-point and ACL validation remain pending. |
+| A13 | `PASS` | Hash and declared-size mismatch, premature EOF, and post-copy size checks prevented snapshot publication. |
+| A14 | `PASS` | The checked reader and compile contract passed in Debug and Release and with ASan/UBSan. Native checks exercise bounds, overflow, narrowing, zero lengths, invalid stream state, short reads, and signatures. |
+| A15 | `PASS` | Three approved source artifacts retained their bytes, sizes and modification metadata. Their snapshots matched the manifest. Tests covered the streaming budget, interruption, publication and cleanup errors, no-overwrite behavior, preserved unrelated files, and rejection of relaxed snapshot permissions or inconsistent evidence. |
+
+A06 and A09 remain `BLOCKED`. A16–A75 remain `NOT RUN`. See [Part 03 evidence](development/part-03.md) and the [deferred runtime register](deferred-runtime-validation.md).
