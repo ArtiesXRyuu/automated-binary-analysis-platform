@@ -97,3 +97,10 @@ Part 07 source work requires Part 06 review and approval. Reuse the locked envir
 ## Conditional Part 08 source prerequisites
 
 Obtain Part 07 review and approval. Reuse the locked toolchain, manifest-approved read-only snapshots and verified file-backed ranges. Establish a bounded, versioned Ghidra instruction export before closing A35. Compiler-generated PE validation remains dependent on A09, A16 and A17. Windows secure-open and isolated runtime verification remain open as A12 and A06.
+
+
+## Part 08 local observations and Part 09 prerequisites
+
+The Debian workspace repeated genuine Ghidra headless runs on the three approved ELF fixtures in the final audit. The two unstripped fixtures matched Capstone on 50 selected instructions after documented mnemonic normalization. A35 remains blocked until the same fixture digests and ranges are compared in the approved isolated Ubuntu VM. The O0 GUI inspection in that VM remains a manual step. A06 tracks the VM isolation checks and A09, A12, A16 and A17 track the outstanding Windows and real PE checks. [Measured Part 08 evidence](development/part-08.md)
+
+Part 09 source work requires Part 08 review and approval. Reuse the locked toolchain, reviewed versioned headless export, verified executable ranges and unchanged snapshot contract. Preserve function-candidate uncertainty, discontiguous bodies, normalized addresses, and all deferred criteria.
