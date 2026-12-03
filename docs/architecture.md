@@ -58,3 +58,8 @@ The little-endian x86-64 ELF64 adapter shares the verified descriptor transport,
 ## Part 06 implementation boundary
 
 Static features retain the metadata adapter's structurally verified sections and segments. A separate bounded LIEF worker extracts static linkage after snapshot approval and preflight. It reports canonical escaped display values or unavailable names and preserves the source positions of dynamic symbols and PE import entries. The shared subprocess collector bounds the combined reference-tool stdout and stderr. The parent computes entropy over checked file spans with an aggregate sample budget and counts two fixed educational markers. The combined evidence preserves format-specific metadata and adds feature provenance, coverage and sample sizes under the existing schema. [Static feature contract](runbooks/static-features.md)
+
+
+## Part 07 implementation boundary
+
+Disassembly starts from approved snapshot evidence and a manifest-authorized symbol identity. An independent symbol size and checked executable file mapping establish an ELF range. The bounded x86-64 worker observes instructions without inferring function boundaries. The parent checks address continuity and compares each instruction encoding against the bounded bytes read from the same verified snapshot descriptor. The existing schema carries a dedicated disassembly extension with verified range identities, requested and decoded extents, counts and partial reasons. Synthetic PE exercises the mapping and decoder contract. Production PE selection awaits independent boundary evidence. [Bounded disassembly](runbooks/disassembly.md)

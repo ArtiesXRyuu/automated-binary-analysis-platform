@@ -129,7 +129,7 @@ def ingest_fixture(fixture_id: str, *, repository: Path, config: dict) -> Ingest
     )
 
 
-def require_snapshot_approval(evidence: IngestionEvidence, repository: Path) -> None:
+def require_snapshot_approval(evidence: IngestionEvidence, repository: Path) -> ApprovedFixture:
     """Match an existing snapshot's identity to the current trusted manifest."""
     if not isinstance(evidence.fixture_id, str):
         raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH)
@@ -142,6 +142,7 @@ def require_snapshot_approval(evidence: IngestionEvidence, repository: Path) -> 
         or approved.architecture != evidence.declared_architecture
     ):
         raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH)
+    return approved
 
 
 def verify_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict) -> None:

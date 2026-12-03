@@ -26,6 +26,8 @@ class ApprovedFixture:
     sha256: str
     format: str
     architecture: str
+    expected_source_functions: tuple[str, ...]
+    authorization_kind: str
 
 
 def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
@@ -108,7 +110,8 @@ def load_fixture(root: int, fixture_id: str) -> ApprovedFixture:
             raise IngestError(ErrorCode.INVALID_MANIFEST)
         reviewed[identity] = ApprovedFixture(identity, path, entry["expected_size"],
                                              entry["expected_sha256"], entry["format"],
-                                             entry["architecture"])
+                                             entry["architecture"], tuple(build["expected_source_functions"]),
+                                             entry["authorization"]["kind"])
     try:
         return reviewed[fixture_id]
     except KeyError:
