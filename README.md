@@ -30,9 +30,9 @@ Live malware, exploit development, binary patching, DRM or license bypass, crede
 
 ## Status
 
-**Design v0.1 · Part 03/15.** The Linux foundation includes an approved fixture build and verification workflow, descriptor-based ingestion, job-private snapshots, and a C++17 checked reader. Windows secure-open and PE fixture evidence remain pending, as does validation of the user's isolated Ubuntu VM. Analysis engines, CLI, API, and reporting are future work.
+**Design v0.1 · Part 04/15.** The Linux foundation includes an approved fixture build and verification workflow, descriptor-based ingestion, job-private snapshots, a C++17 checked reader, and a bounded PE32+ metadata adapter that passes the verified read-only snapshot descriptor to LIEF. The PE adapter has synthetic LIEF evidence and awaits approved compiler-generated PE fixtures and independent comparison. Windows secure-open and PE fixture evidence remain pending, as does validation of the user's isolated Ubuntu VM. Analysis engines, CLI, API, and reporting are future work.
 
-Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for the locked development environment. See the [VM setup](docs/runbooks/vm-setup.md) and [fixture builds](docs/runbooks/fixture-builds.md) for operator procedures. See [approved fixture ingestion](docs/runbooks/safe-ingestion.md) for the internal workflow. The configuration module still uses only the standard library and supports Python 3.11.
+Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for the locked development environment. See the [VM setup](docs/runbooks/vm-setup.md) and [fixture builds](docs/runbooks/fixture-builds.md) for operator procedures. See [approved fixture ingestion](docs/runbooks/safe-ingestion.md) and [PE metadata](docs/runbooks/pe-metadata.md) for the internal workflow. The configuration module still uses only the standard library and supports Python 3.11.
 
 ```sh
 python3 -m unittest discover -s tests/contracts -v

@@ -43,3 +43,8 @@ Planned source directories are `src/binarylab/` for Python adapters and services
 ## Part 03 implementation boundary
 
 Python resolves the approved fixture ID, validates the trusted manifest and opens the source by Linux directory descriptors. It publishes a verified snapshot atomically under the run ID. Only the snapshot enters the future reader or worker boundary. Ingestion evidence records content identity and declared metadata. Native reads validate the verified file size, range and destination buffer in a separate C++17 library. Signature recognition does not establish PE/ELF validity or architecture. The versioned JSON/CLI process contract remains the integration boundary. [Ingestion and reader contract](runbooks/safe-ingestion.md)
+
+
+## Part 04 implementation boundary
+
+The PE adapter validates the trusted snapshot's header layout and file-backed spans before transfer by a read-only descriptor to a bounded LIEF subprocess. The worker hashes the exact descriptor stream before calling LIEF. The parent checks normalized observations against the preflight layout and revalidates the canonical snapshot and inode after the worker. Results are partial analysis evidence with PE-specific fields under `extensions.binarylab.pe`. The subprocess uses resource controls, while the offline VM remains the primary security boundary. [PE contract](runbooks/pe-metadata.md)
