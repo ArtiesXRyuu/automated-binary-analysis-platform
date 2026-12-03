@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -44,11 +44,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A38 | Compare entry points of known O0 functions | PASS |
 | A39 | Label uncertainty for O2 and stripped binaries | PASS |
 | A40 | Prevent publication on timeout or incomplete export | PASS |
-| A41 | Verify CFG node IDs and edge reference integrity | NOT RUN |
-| A42 | Verify the graph for a known branch fixture | NOT RUN |
-| A43 | Handle loops and self-loops correctly | NOT RUN |
-| A44 | Handle indirect or unknown targets and partial graphs | NOT RUN |
-| A45 | Enforce graph size limits and render safely | NOT RUN |
+| A41 | Verify CFG node IDs and edge reference integrity | PASS |
+| A42 | Verify the graph for a known branch fixture | PASS |
+| A43 | Handle loops and self-loops correctly | PASS |
+| A44 | Handle indirect or unknown targets and partial graphs | PASS |
+| A45 | Enforce graph size limits and render safely | PASS |
 | A46 | Verify direct call sites | NOT RUN |
 | A47 | Represent recursion as a self-edge | NOT RUN |
 | A48 | Represent unresolved calls with a null target | NOT RUN |
@@ -186,4 +186,17 @@ All 168 Python contracts and both native CTests in each build profile passed in 
 | A39 | `PASS` | O2 results retain candidate provenance. The stripped file retains inferred candidates and lacks verified source-attributed Capstone ranges. |
 | A40 | `PASS` | A real one-second Ghidra analysis timeout and tests of missing, truncated, oversized, linked or inconsistent exports prevented returning analysis evidence. |
 
-A06, A09, A12, A16 and A17 remain `BLOCKED`. A41–A75 remain `NOT RUN`. [Part 08 development record](development/part-08.md) · [Deferred validation](deferred-runtime-validation.md)
+A06, A09, A12, A16 and A17 remain `BLOCKED`. A41–A75 were `NOT RUN` at Part 08 delivery. [Part 08 development record](development/part-08.md) · [Deferred validation](deferred-runtime-validation.md)
+
+
+## Part 09 verification
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| A41 | `PASS` | Three approved ELF reports passed the existing analysis schema. CFG checks verified unique block IDs, function ownership, source sites, ranges and internal endpoints. Synthetic records with invalid identities, references, ownership, flow types or ranges were rejected. |
+| A42 | `PASS` | GNU nm independently confirmed the O0 `classify` entry. GNU objdump agreed with all six block boundaries and the two conditional branches and their fallthroughs. |
+| A43 | `PASS` | The approved O0 `sum_small` had a verified backward edge and a directed cycle. A synthetic self-loop was preserved and counted. |
+| A44 | `PASS` | Synthetic indirect, unknown, external, interprocedural and exceptional observations stayed separate from resolved internal edges. Unresolved targets were null and complexity was unavailable. The three approved ELF runs yielded no unresolved destination records. Secondary entries, terminating calls and collapsed parallel transfers withheld complexity in focused tests. |
+| A45 | `PASS` | Live headless checks stopped at two blocks and one edge in separate budget-limited runs. Export tests enforced JSONL size caps and completion rules. Structured output displayed 200 nodes, summarized 201 and kept HTML, DOT-like text, quotes, Unicode and controls as data. |
+
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A46–A75 remain `NOT RUN`. [Part 09 development record](development/part-09.md) · [Deferred validation](deferred-runtime-validation.md)
