@@ -55,13 +55,13 @@ class _Mapping:
     offset: int | None
 
 
-def _read_export(raw: bytes, function_limit: int, instruction_limit: int) -> tuple[dict, list, list, dict]:
+def _decode_export(raw: bytes, record_limit: int) -> list:
     if len(raw) > MAX_EXPORT_BYTES:
         raise GhidraError("GHIDRA_EXPORT_LIMIT")
     if not raw.endswith(b"\n"):
         raise GhidraError("GHIDRA_INCOMPLETE_EXPORT")
-    lines = raw.split(b"\n", function_limit + instruction_limit + 3)
-    _verify(len(lines) <= function_limit + instruction_limit + 3 and lines[-1] == b"")
+    lines = raw.split(b"\n", record_limit + 3)
+    _verify(len(lines) <= record_limit + 3 and lines[-1] == b"")
     if any(len(line) > MAX_EXPORT_RECORD_BYTES for line in lines):
         raise GhidraError("GHIDRA_EXPORT_RECORD_LIMIT")
     try:
@@ -73,6 +73,14 @@ def _read_export(raw: bytes, function_limit: int, instruction_limit: int) -> tup
     if not rows or not isinstance(rows[-1], dict) or rows[-1].get("kind") != "done":
         raise GhidraError("GHIDRA_INCOMPLETE_EXPORT")
     _verify(len(rows) >= 2 and isinstance(rows[0], dict))
+    return rows
+
+
+def _read_export(raw: bytes, function_limit: int, instruction_limit: int) -> tuple[dict, list, list, dict]:
+    return _function_rows(_decode_export(raw, function_limit + instruction_limit), function_limit, instruction_limit)
+
+
+def _function_rows(rows: list, function_limit: int, instruction_limit: int) -> tuple[dict, list, list, dict]:
     header, footer = rows[0], rows[-1]
     _keys(footer, "kind functions instructions limited")
     _verify(fits(footer["functions"], 0, function_limit) and fits(footer["instructions"], 0, instruction_limit)
@@ -275,6 +283,12 @@ def normalize(raw: bytes, data: bytes, evidence, document: dict, limits: dict) -
     header, functions, instructions, footer = _read_export(
         raw, min(limits["functions"], MAX_FUNCTIONS), min(limits["instructions"], _MAX_INSTRUCTIONS, len(requested) * 256),
     )
+    return normalize_rows(header, functions, instructions, footer, data, evidence, document, limits)
+
+
+def normalize_rows(header: dict, functions: list, instructions: list, footer: dict,
+                   data: bytes, evidence, document: dict, limits: dict) -> tuple[list, dict]:
+    requested = document["extensions"]["binarylab.disassembly"]["ranges"]
     fmt = evidence.declared_format
     maps = _mappings(header, fmt, evidence.binary_id[7:], len(data))
     preflight = elf_layout.preflight if fmt == "ELF64" else pe_layout.preflight

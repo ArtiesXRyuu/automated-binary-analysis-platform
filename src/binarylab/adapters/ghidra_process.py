@@ -186,7 +186,7 @@ def _available_cpus() -> int:
 
 
 def run_export(toolchain: GhidraToolchain, job: Path, data: bytes, digest: str, format_name: str,
-               ranges: list[tuple[int, int]], limits: dict) -> tuple[bytes, dict]:
+               ranges: list[tuple[int, int]], limits: dict, *, cfg: bool = False) -> tuple[bytes, dict]:
     export_limit = min(limits["report_bytes"], MAX_EXPORT_BYTES)
     if not export_limit:
         raise GhidraError("GHIDRA_EXPORT_LIMIT")
@@ -214,6 +214,9 @@ def run_export(toolchain: GhidraToolchain, job: Path, data: bytes, digest: str, 
         str(min(len(ranges) * 256, limits["instructions"])), str(export_limit),
         *(f"{offset}:{size}" for offset, size in ranges),
     ]
+    if cfg:
+        command.append(f'cfg:{min(limits["blocks"], 20000)}:{min(limits["edges"], 50000)}:'
+                       f'{min(limits["instructions"], 100000)}')
     env = {
         "PATH": f"{toolchain.java_home / 'bin'}:{os.defpath}", "JAVA_HOME": str(toolchain.java_home),
         "HOME": str(home), "XDG_CONFIG_HOME": str(home), "XDG_CACHE_HOME": str(home), "TMPDIR": str(temporary),

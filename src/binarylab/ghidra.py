@@ -30,6 +30,11 @@ from .manifest import _read_json
 def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict,
                      toolchain: GhidraToolchain) -> dict:
     """Extend the verified static report with bounded headless observations."""
+    return _analyze_snapshot(evidence, repository=repository, config=config, toolchain=toolchain)
+
+
+def _analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict,
+                      toolchain: GhidraToolchain, cfg: bool = False) -> dict:
     if evidence.declared_format not in {"ELF64", "PE64"} or evidence.declared_architecture != "x86_64":
         raise GhidraError("GHIDRA_UNSUPPORTED_FORMAT")
     try:
@@ -51,9 +56,18 @@ def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: d
                           for r in document["extensions"]["binarylab.disassembly"]["ranges"]]
                 data = buffer.getvalue()
                 with TemporaryDirectory(prefix="binarylab-ghidra-", dir="/tmp") as job:
-                    export, execution = run_export(toolchain, Path(job), data, evidence.binary_id[7:],
-                                                   evidence.declared_format, ranges, limits)
-                    functions, extension = normalize(export, data, evidence, document, limits)
+                    args = (toolchain, Path(job), data, evidence.binary_id[7:], evidence.declared_format, ranges, limits)
+                    if cfg:
+                        from .cfg import _normalize
+
+                        export, execution = run_export(*args, cfg=True)
+                        functions, extension, core, details = _normalize(export, data, evidence, document, limits)
+                        document["cfgs"] = core
+                        document["extensions"]["binarylab.cfg"] = details
+                        document["limitations"].append({"code": "CFG_STATIC_OBSERVATIONS", "stage": "cfg", "scope": "run"})
+                    else:
+                        export, execution = run_export(*args)
+                        functions, extension = normalize(export, data, evidence, document, limits)
             finally:
                 with open_verified_snapshot(evidence, repository=repository, config=config) as checked:
                     if not os.path.samestat(original, os.fstat(checked)):
