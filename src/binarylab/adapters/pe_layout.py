@@ -5,7 +5,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from itertools import pairwise
 
-UINT64_MAX = (1 << 64) - 1
+from ._span import UINT64_MAX
+from ._span import fits as _fits
+
 HEADER_FIELDS = (
     "machine", "characteristics", "section_count", "magic", "image_base", "entry_rva",
     "file_alignment", "section_alignment", "size_of_headers", "size_of_image",
@@ -42,13 +44,6 @@ class PeError(ValueError):
     def __init__(self, code: PeCode):
         self.code = code
         super().__init__(code.value)
-
-
-def _fits(offset: int, length: int, size: int) -> bool:
-    return (
-        type(offset) is int and type(length) is int and type(size) is int
-        and 0 <= offset <= size <= UINT64_MAX and 0 <= length <= size - offset
-    )
 
 
 def _unpack(data: bytes, offset: int, layout: str, limit: int, code: PeCode) -> tuple:

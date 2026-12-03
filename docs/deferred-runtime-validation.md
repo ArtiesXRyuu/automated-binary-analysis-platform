@@ -1,6 +1,6 @@
 # Deferred runtime validation
 
-Parts 02–04 source delivery have deferred runtime checks. The runtime checks in this register remain open until evidence is collected in the specified environments.
+Parts 02–05 source delivery have deferred runtime checks. The runtime checks in this register remain open until evidence is collected in the specified environments.
 
 ## A06 · Ubuntu VM isolation and resource allocation
 
@@ -75,4 +75,9 @@ Part 04 introduces the PE metadata adapter. After user approval of Part 03, plat
 
 ## Conditional Part 05 source prerequisites
 
-After user approval of Part 04, the Part 05 source and contract tests can use the three verified ELF fixtures and the existing trusted ingestion contract. A06, A09, A12, A16 and A17 remain open for their respective runtime and final release acceptance gates. Part 05 has not started.
+After user approval of Part 04, the Part 05 source and contract tests can use the three verified ELF fixtures and the existing trusted ingestion contract. A06, A09, A12, A16 and A17 remain open for their respective runtime and final release acceptance gates. The final audit independently repeated static extraction and GNU reference comparison on all three approved ELF fixtures in the Debian workspace. The subprocess resource controls are established there. Final Ubuntu offline runtime validation remains open. [Part 05 development record](development/part-05.md)
+
+
+## Conditional Part 06 source prerequisites
+
+Part 06 source work requires user approval of Part 05. Use the locked environment, all three verified ELF fixtures, the existing PE and ELF metadata contracts, and the independently checked snapshots. Reverify the manifest and effective configuration in the working environment. Use the recorded static reference observations as a baseline. Real PE validation still requires A09, A16 and A17, and Windows secure intake requires A12. The final offline runtime requires A06. These requirements remain open during conditional source progression.
