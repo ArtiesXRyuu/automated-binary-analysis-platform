@@ -86,3 +86,14 @@ Part 06 source work requires user approval of Part 05. Use the locked environmen
 ## Conditional Part 07 source prerequisites
 
 Part 07 source work requires Part 06 review and approval. Reuse the locked environment, manifest-approved fixtures and Part 03 snapshot contract. Capstone work requires the independently verified executable file spans and the existing instruction and resource budgets. The final static-feature audit repeated the three ELF comparisons and synthetic PE checks. These observations establish a Linux ELF baseline and a synthetic PE regression baseline. Real compiler-generated PE feature validation remains deferred with A09, A16 and A17. Windows secure-open and isolated Ubuntu runtime validation remain open as A12 and A06. [Part 06 development record](development/part-06.md)
+
+
+## A35 · Ghidra and Capstone comparison
+
+**Status:** BLOCKED. The reviewed Ghidra instruction listing/export contract is unavailable in Part 07.
+
+**Closure procedure:** After approval of the Part 08 source work, use the verified Ghidra and JDK in the approved isolated environment. Analyze the same approved fixture SHA-256 used by Capstone, with the language and image base recorded. Export Ghidra instruction addresses, mnemonics and sizes within the independently verified `classify`, `sum_small` and `main` ranges. Relate reported Ghidra program addresses to ELF link-time VAs using the recorded image base and load mapping. Compare each selected link-time address, instruction size and normalized mnemonic against the Capstone evidence. Record lowercase mnemonic conversion and the exact aliases permitted in the comparison. Investigate missing, extra or divergent observations and document their resolution before closing A35. Retain both tool versions, input identity, selected ranges, address conversion and comparison results. Recheck the pinned snapshot digest and identity after both tool runs. Use the verified O0 and O2 ranges separately. Leave stripped ranges unavailable until independently established. GNU objdump results are supplementary evidence.
+
+## Conditional Part 08 source prerequisites
+
+Obtain Part 07 review and approval. Reuse the locked toolchain, manifest-approved read-only snapshots and verified file-backed ranges. Establish a bounded, versioned Ghidra instruction export before closing A35. Compiler-generated PE validation remains dependent on A09, A16 and A17. Windows secure-open and isolated runtime verification remain open as A12 and A06.

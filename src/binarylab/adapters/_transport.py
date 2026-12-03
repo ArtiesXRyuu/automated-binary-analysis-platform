@@ -93,7 +93,7 @@ def collect_output(process: subprocess.Popen, limit: int, seconds: int) -> tuple
 
 def run_worker(
     script: Path, snapshot: int, digest: str, size: int, sections: int,
-    records: int, limits: dict,
+    records: int, limits: dict, *, extra_args: tuple[str, ...] = (),
 ) -> bytes:
     seconds = min(limits["job_seconds"], MAX_WORKER_SECONDS)
     output_limit = min(limits["report_bytes"], MAX_OUTPUT_BYTES)
@@ -102,7 +102,7 @@ def run_worker(
             process = subprocess.Popen(
                 [sys.executable, "-I", "-B", str(script), str(size),
                  str(sections), str(records), str(seconds),
-                 digest],
+                 digest, *extra_args],
                 stdin=snapshot, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=cwd,
                 env={"LC_ALL": "C"}, start_new_session=True, close_fds=True,
             )
@@ -118,3 +118,20 @@ def run_worker(
         if result:
             raise WorkerError(failure.get(result, WorkerCode.WORKER_CRASH))
         return output
+
+
+def run_reference(command: tuple[str, ...], fd: int | None, limit: int, *, seconds: int = 10) -> tuple[str, str, int]:
+    """Run a fixed reference invocation on the pinned Linux snapshot descriptor."""
+    args = (*command, f"/proc/self/fd/{fd}") if fd is not None else command
+    try:
+        process = subprocess.Popen(
+            args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            pass_fds=() if fd is None else (fd,), env={"LC_ALL": "C", "PATH": os.defpath},
+            start_new_session=True, close_fds=True,
+        )
+        stdout, stderr, status = collect_output(process, limit, min(seconds, 10))
+        if status:
+            raise ValueError(f"REFERENCE_TOOL_EXIT_{status}")
+        return stdout.decode("utf-8"), stderr.decode("utf-8"), status
+    except WorkerError as error:
+        raise ValueError("REFERENCE_" + error.code) from None

@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -34,11 +34,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A28 | Verify synthetic marker counts | PASS |
 | A29 | Display non-UTF-8 and control characters safely | PASS |
 | A30 | Verify feature provenance and partial-result semantics | PASS |
-| A31 | Test Capstone with a synthetic mov/ret fixture | NOT RUN |
-| A32 | Enforce decode ranges and instruction limits | NOT RUN |
-| A33 | Return partial results for truncated instructions | NOT RUN |
-| A34 | Verify executable spans are file-backed | NOT RUN |
-| A35 | Compare selected addresses between Ghidra and Capstone | NOT RUN |
+| A31 | Test Capstone with a synthetic mov/ret fixture | PASS |
+| A32 | Enforce decode ranges and instruction limits | PASS |
+| A33 | Return partial results for truncated instructions | PASS |
+| A34 | Verify executable spans are file-backed | PASS |
+| A35 | Compare selected addresses between Ghidra and Capstone | BLOCKED |
 | A36 | Verify Ghidra/JDK compatibility and run a headless smoke test | NOT RUN |
 | A37 | Compile the export script and verify controlled termination | NOT RUN |
 | A38 | Compare entry points of known O0 functions | NOT RUN |
@@ -159,4 +159,17 @@ All 127 distinct Python contracts passed in the final audit. Both native CTests 
 | A29 | `PASS` | Contracts verified unavailable invalid UTF-8, overlong and missing values, reversible escaping of controls and distinct literal escapes. Actual PE evidence showed an escaped control and partial coverage when LIEF discarded a malformed import. Noncanonical worker display values are rejected. |
 | A30 | `PASS` | Offline validation and contract tests verified subject identity, provenance, source versions and scopes, and complete, partial and unknown feature results within a partial run. |
 
-A06, A09, A12, A16 and A17 remain `BLOCKED`. A31–A75 remain `NOT RUN`. [Part 06 development record](development/part-06.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+A06, A09, A12, A16 and A17 remain `BLOCKED`. A31–A75 were `NOT RUN` at Part 06 delivery. [Part 06 development record](development/part-06.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+
+
+## Part 07 verification
+
+| ID | Status | Observed evidence |
+| --- | --- | --- |
+| A31 | `PASS` | Locked Capstone decoded the booklet's mov/ret vector into two contiguous instructions and six decoded bytes. |
+| A32 | `PASS` | Invalid byte lengths and overflow were rejected. Actual worker tests verified the 256-instruction range cap and a shared three-instruction budget across two ranges. |
+| A33 | `PASS` | The truncated test vector retained a five-byte prefix and reported `UNDECODABLE_OR_TRUNCATED` at the first undecoded address. |
+| A34 | `PASS` | Independently bounded ranges matched GNU tools on both unstripped ELF fixtures. Synthetic PE tests verified executable file-backed ranges, rejecting padding, virtual tails and permission mismatches. |
+| A35 | `BLOCKED` | GNU objdump corroborated 50 instructions. Genuine Ghidra instruction evidence is required separately. |
+
+All 168 Python contracts and both native CTests in each build profile passed in the final audit. Verified instruction-byte backing, exact and zero remaining instruction budgets and live Linux worker resource limits passed. A06, A09, A12, A16 and A17 remain `BLOCKED`. A36–A75 remain `NOT RUN`. [Part 07 development record](development/part-07.md) · [Deferred validation](deferred-runtime-validation.md)
