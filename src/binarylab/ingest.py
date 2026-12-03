@@ -5,6 +5,7 @@ import hmac
 import os
 import re
 import stat
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -130,45 +131,55 @@ def ingest_fixture(fixture_id: str, *, repository: Path, config: dict) -> Ingest
 
 def verify_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict) -> None:
     """Verify the bounded bytes at the canonical job path against recorded evidence."""
+    with open_verified_snapshot(evidence, repository=repository, config=config):
+        pass
+
+
+@contextmanager
+def open_verified_snapshot(
+    evidence: IngestionEvidence, *, repository: Path, config: dict, output=None,
+):
+    """Yield the verified read-only descriptor at offset zero; close it on exit."""
     _posix.require_secure_io()
     verified_run_id = None
-    try:
-        if not isinstance(evidence.run_id, str) or len(evidence.run_id) != 36:
-            raise ValueError("invalid run ID")
-        run_id = UUID(evidence.run_id)
-        if run_id.version != 4 or str(run_id) != evidence.run_id:
-            raise ValueError("invalid run ID")
-        verified_run_id = str(run_id)
-        config_digest = config_sha256(config)
-        limit = config["limits"]["file_bytes"]
-        if (
-            type(evidence.size_bytes) is not int
-            or not 1 <= evidence.size_bytes <= limit
-            or evidence.config_sha256 != config_digest
-            or not isinstance(evidence.binary_id, str)
-            or re.fullmatch(r"sha256:[0-9a-f]{64}", evidence.binary_id) is None
-        ):
-            raise ValueError("invalid snapshot evidence")
-        canonical = repository.absolute().joinpath(*JOBS, evidence.run_id, SNAPSHOT)
-        if canonical != evidence.snapshot_path:
-            raise ValueError("invalid snapshot path")
-        with (
-            _posix.repository(repository) as root,
-            _posix.directory(root, (*JOBS, evidence.run_id)) as job,
-            _posix.regular_file(job, (SNAPSHOT,)) as (fd, before),
-        ):
+    with ExitStack() as stack:
+        try:
+            if not isinstance(evidence.run_id, str) or len(evidence.run_id) != 36:
+                raise ValueError("invalid run ID")
+            run_id = UUID(evidence.run_id)
+            if run_id.version != 4 or str(run_id) != evidence.run_id:
+                raise ValueError("invalid run ID")
+            verified_run_id = str(run_id)
+            config_digest = config_sha256(config)
+            limit = config["limits"]["file_bytes"]
+            if (
+                type(evidence.size_bytes) is not int
+                or not 1 <= evidence.size_bytes <= limit
+                or evidence.config_sha256 != config_digest
+                or not isinstance(evidence.binary_id, str)
+                or re.fullmatch(r"sha256:[0-9a-f]{64}", evidence.binary_id) is None
+            ):
+                raise ValueError("invalid snapshot evidence")
+            canonical = repository.absolute().joinpath(*JOBS, evidence.run_id, SNAPSHOT)
+            if canonical != evidence.snapshot_path:
+                raise ValueError("invalid snapshot path")
+            root = stack.enter_context(_posix.repository(repository))
+            job = stack.enter_context(_posix.directory(root, (*JOBS, evidence.run_id)))
+            fd, before = stack.enter_context(_posix.regular_file(job, (SNAPSHOT,)))
             if (
                 before.st_size != evidence.size_bytes
                 or stat.S_IMODE(os.fstat(job).st_mode) != 0o700
                 or stat.S_IMODE(before.st_mode) != 0o400
             ):
                 raise ValueError("invalid snapshot size or permissions")
-            size, digest = _measure(fd, limit)
+            size, digest = _measure(fd, evidence.size_bytes, output)
             if not _posix.unchanged(fd, before, size) or not hmac.compare_digest(
                 "sha256:" + digest, evidence.binary_id
             ):
                 raise ValueError("invalid snapshot digest")
-    except ConfigError:
-        raise IngestError(ErrorCode.INVALID_CONFIGURATION, run_id=verified_run_id) from None
-    except (ValueError, OSError, IngestError):
-        raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH, run_id=verified_run_id) from None
+            os.lseek(fd, 0, os.SEEK_SET)
+        except ConfigError:
+            raise IngestError(ErrorCode.INVALID_CONFIGURATION, run_id=verified_run_id) from None
+        except (ValueError, OSError, IngestError):
+            raise IngestError(ErrorCode.SNAPSHOT_INTEGRITY_MISMATCH, run_id=verified_run_id) from None
+        yield fd

@@ -1,6 +1,6 @@
 # Deferred runtime validation
 
-Part 02 and Part 03 source delivery have deferred runtime checks. The runtime checks in this register remain open until evidence is collected in the specified environments.
+Parts 02–04 source delivery have deferred runtime checks. The runtime checks in this register remain open until evidence is collected in the specified environments.
 
 ## A06 · Ubuntu VM isolation and resource allocation
 
@@ -53,4 +53,26 @@ After user approval, Part 03 source development can use the approved ELF fixture
 
 ## Conditional Part 04 source prerequisites
 
-Part 04 introduces the PE metadata adapter. After user approval of Part 03, platform-independent adapter source and synthetic contract tests can proceed from the verified snapshot and checked-reader contracts. Real PE fixture validation requires A09 evidence, use of Windows secure ingestion requires A12, and isolated analysis runtime acceptance requires A06. Close each mandatory deferred criterion with genuine evidence before final release acceptance. Part 04 has not started.
+Part 04 introduces the PE metadata adapter. After user approval of Part 03, platform-independent adapter source and synthetic contract tests can proceed from the verified snapshot and checked-reader contracts. Real PE fixture validation requires A09 evidence, use of Windows secure ingestion requires A12, and isolated analysis runtime acceptance requires A06. Close each mandatory deferred criterion with genuine evidence before final release acceptance. Part 04's source and synthetic results are recorded in the [development report](development/part-04.md).
+
+
+## A16 · Real PE32+ x64 metadata extraction
+
+**Status:** BLOCKED. Only synthetic PE structures were available for LIEF validation.
+
+**Procedure and evidence:** Complete the A09 build and provenance gate. Transfer the approved artifact, source identity, size, compiler and flags, and measured SHA-256 to the trusted Linux fixture workspace. Verify and ingest the approved ID through Part 03, then run the locked LIEF adapter. Static PE metadata analysis can run in the Linux analysis VM using the transferred approved fixture. Windows secure-open under A12 is a separate platform requirement. Retain sanitized metadata showing AMD64, PE32+, image kind, section bounds and file identity. Reverify the snapshot after the worker.
+
+**Closure:** Actual extraction must succeed for the approved compiler-generated fixture. Synthetic input does not satisfy A16.
+
+## A17 · Independent PE entry and section offsets
+
+**Status:** BLOCKED pending a real fixture and independent reference output.
+
+**Procedure and evidence:** Use the same A16 binary ID and integrity-verified snapshot. Capture `dumpbin /headers` and `dumpbin /imports` from the verified Windows environment, including tool version and exit codes. Compare the entry RVA and raw file offset in table order for every section. An equivalent read-only tool can provide separately identified preliminary evidence. Record exact discrepancies and reconcile them before closure. [PE metadata runbook](runbooks/pe-metadata.md)
+
+**Closure:** A reproducible, field-by-field comparison of the real approved bytes agrees with the verified independent reference. A06, A09 and Windows A12 remain separate requirements.
+
+
+## Conditional Part 05 source prerequisites
+
+After user approval of Part 04, the Part 05 source and contract tests can use the three verified ELF fixtures and the existing trusted ingestion contract. A06, A09, A12, A16 and A17 remain open for their respective runtime and final release acceptance gates. Part 05 has not started.
