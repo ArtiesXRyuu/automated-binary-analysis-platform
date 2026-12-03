@@ -121,3 +121,10 @@ Part 11 source work requires Part 10 review and approval. Reuse the locked toolc
 ## Part 14 CI follow-up for inherited ELF deadlines
 
 Repeat the Part 10 controlled scheduling experiment on the supported CI runners. Record CPU quota, memory ceilings, throttling and bounded timing observations separately for isolated tests and concurrent headless jobs. Keep the production single-worker configuration distinct from test scheduling and preserve the current deadline and assertions. Check scheduler and worker startup behavior before increasing CI job concurrency. [Part 10 timeout investigation](development/part-10.md#parallel-timeout-investigation)
+
+
+## Part 11 local observations and Part 12 prerequisites
+
+The versioned feature exporter was verified against the GNU references, checked snapshots and prior analysis evidence of four approved ELF artifacts in Debian. The stripped build retains unknown instruction observations. Its independently observed GNU build ID matches O0, while the approved SHA-256 values differ. Runtime module mapping remains unavailable pending separate mapping evidence. Real compiler-generated PE feature validation still depends on A09, A16 and A17. A06, A12 and the isolated Ubuntu comparison A35 remain open. The Part 14 worker scheduling follow-up continues. [Part 11 development record](development/part-11.md)
+
+Part 12 source work requires Part 11 review and approval. Preserve the accepted job and snapshot identity, the immutable analysis and feature contracts, the reproducible feature payload digest, and distinct complete, partial and unknown evidence. Use approved fixture inputs and the locked runtime environment for job lifecycle verification. Carry forward the deferred runtime criteria.
