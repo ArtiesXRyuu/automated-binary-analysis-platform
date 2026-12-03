@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -54,11 +54,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A48 | Represent unresolved calls with a null target | PASS |
 | A49 | Keep data cross-references out of the call graph | PASS |
 | A50 | Test duplicate call sites and IDs | PASS |
-| A51 | Verify feature histograms and instruction counts | NOT RUN |
-| A52 | Verify feature schema version and deterministic ordering | NOT RUN |
-| A53 | Distinguish null and partial feature results | NOT RUN |
-| A54 | Verify deterministic binary-local IDs and address types | NOT RUN |
-| A55 | Test the consumer contract for Diffing and Forensics | NOT RUN |
+| A51 | Verify feature histograms and instruction counts | PASS |
+| A52 | Verify feature schema version and deterministic ordering | PASS |
+| A53 | Distinguish null and partial feature results | PASS |
+| A54 | Verify deterministic binary-local IDs and address types | PASS |
+| A55 | Test the consumer contract for Diffing and Forensics | PASS |
 | A56 | Verify atomic job claims with two competing workers | NOT RUN |
 | A57 | Terminate the process tree on timeout | NOT RUN |
 | A58 | Run negative tests for output, log, and disk limits | NOT RUN |
@@ -212,4 +212,17 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A46–A75 were `NOT RUN` at Pa
 | A49 | `PASS` | All four live reports retained data xrefs separately. Their call xref IDs matched exactly the call observations. Synthetic tests covered unsupported and unbacked targets. |
 | A50 | `PASS` | The compiled control retained two separate `main` to `accumulate` call sites. Synthetic checks verified duplicate collapse, distinct references at one site, and stable binary-scoped identities. |
 
-A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A51–A75 remain `NOT RUN`. [Part 10 development record](development/part-10.md) · [Deferred validation](deferred-runtime-validation.md)
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A51–A75 were `NOT RUN` at Part 10 delivery. [Part 10 development record](development/part-10.md) · [Deferred validation](deferred-runtime-validation.md)
+
+
+## Part 11 verification
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| A51 | `PASS` | GNU objdump matched the selected Capstone tuples and the retained function histograms on O0, O2 and the compiled control. Tests covered exact duplicate instructions and divergent histogram totals. |
+| A52 | `PASS` | The dedicated v1 schema and both consumers validated the exports. Permuted evidence yielded identical bytes within each run. Two actual O0 runs yielded identical payload digests. |
+| A53 | `PASS` | Stripped instructions remained unknown and null. Synthetic partial decoding retained a subset and the reader rejected partial coverage marked complete. A missing call-site observation prevented a complete call count. Verified complete call and CFG scopes kept true zero values. |
+| A54 | `PASS` | Tests verified stable binary and address-scoped IDs, previous ID mapping, executable coverage, canonical ordering and distinct PE RVA, ELF link-time VA and file offsets. |
+| A55 | `PASS` | Independent consumer entry points read all four real reports. Tests verified minor and patch compatibility, unsupported major rejection and unknown build and runtime mapping values. |
+
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A56–A75 remain `NOT RUN`. [Part 11 development record](development/part-11.md) · [Deferred validation](deferred-runtime-validation.md)
