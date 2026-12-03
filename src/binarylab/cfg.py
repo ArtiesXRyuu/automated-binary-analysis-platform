@@ -26,13 +26,17 @@ DISPLAY_NODES = 200
 def analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: dict,
                      toolchain: GhidraToolchain) -> dict:
     """Run the reviewed function and CFG exporter once on an approved snapshot."""
+    _require_networkx()
+    return _analyze_snapshot(evidence, repository=repository, config=config, toolchain=toolchain, cfg=True)
+
+
+def _require_networkx() -> None:
     try:
         installed = version("networkx")
     except PackageNotFoundError:
         raise GhidraError("CFG_NETWORKX_VERSION_MISMATCH") from None
     if installed != NETWORKX_VERSION or nx.__version__ != NETWORKX_VERSION:
         raise GhidraError("CFG_NETWORKX_VERSION_MISMATCH")
-    return _analyze_snapshot(evidence, repository=repository, config=config, toolchain=toolchain, cfg=True)
 
 
 def _graph_result(function_id: str, blocks: list, edges: list, entry_id: str | None, *, partial: bool) -> dict:
@@ -139,7 +143,10 @@ def _project(function_id: str, graph: dict) -> dict:
 
 def _normalize(raw: bytes, data: bytes, evidence, document: dict, limits: dict) -> tuple:
     selected = len(document["extensions"]["binarylab.disassembly"]["ranges"])
-    prior, rows, footer, effective = read_export(raw, limits, selected)
+    return _normalize_rows(*read_export(raw, limits, selected), data, evidence, document, limits)
+
+
+def _normalize_rows(prior, rows, footer, effective, data, evidence, document, limits) -> tuple:
     functions, ghidra = normalize_rows(*prior, data, evidence, document, limits)
     observed, duplicates = observations(rows, footer, functions, ghidra)
     alternate = _alternate_entries(observed)

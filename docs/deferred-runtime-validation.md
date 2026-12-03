@@ -110,3 +110,14 @@ Part 09 source work requires Part 08 review and approval. Reuse the locked toolc
 Ghidra exported CFG observations on the three approved ELF snapshots in Debian. GNU references independently confirmed the O0 `classify` branches and the `sum_small` loop. The final audit repeated all three ELF runs with both exporter versions. Self-loops, missing destinations and exceptional or external flows were verified with synthetic graph and export cases. Real PE CFG validation requires the approved compiler-generated fixture and the previous A09, A16 and A17 evidence. A06, A12 and the offline Ubuntu comparison for A35 remain open. [Part 09 development record](development/part-09.md)
 
 Part 10 source work requires user review and approval of Part 09. Reuse the locked toolchain, verified snapshots, stable function and block identities, validated executable mappings and bounded headless protocol. Establish independently verified direct call and reference sites on the approved fixtures. Preserve unresolved and external observations and keep the open runtime criteria in the deferred register.
+
+## Part 10 local observations and Part 11 prerequisites
+
+The locked Ghidra exporter verified direct calls on three approved ELF artifacts and a privately compiled educational recursion control in Debian. The control established a real self-edge, repeated sites for one pair and an unresolved callback. Actual PE call and reference validation still depends on the approved compiler-generated fixture and A09, A16 and A17. A06, A12 and isolated Ubuntu Ghidra–Capstone comparison A35 remain open. [Part 10 development record](development/part-10.md)
+
+Part 11 source work requires Part 10 review and approval. Reuse the locked toolchain, verified manifests and snapshots, unchanged analysis schema, stable function and site identities, and explicit known, partial and unresolved evidence. Establish reproducible feature-export inputs and preserve the fixture and engine provenance. Carry forward the deferred runtime criteria.
+
+
+## Part 14 CI follow-up for inherited ELF deadlines
+
+Repeat the Part 10 controlled scheduling experiment on the supported CI runners. Record CPU quota, memory ceilings, throttling and bounded timing observations separately for isolated tests and concurrent headless jobs. Keep the production single-worker configuration distinct from test scheduling and preserve the current deadline and assertions. Check scheduler and worker startup behavior before increasing CI job concurrency. [Part 10 timeout investigation](development/part-10.md#parallel-timeout-investigation)
