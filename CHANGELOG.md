@@ -8,3 +8,7 @@
 - Approved isolated Ubuntu, real compiler-generated PE validation, native Windows secure access, project licensing and stable release approval remain open.
 
 The Python distribution version is `1.0.0rc1`. The release identifier is `v1.0.0-rc.1`.
+
+### Administrative closeout
+
+The owner approved the private source-candidate handover and adopted MIT (SPDX: `MIT`) for project-owned source and documentation. Active development has concluded at v1.0.0-rc.1. Historical packages and checksums retain their original source identities.

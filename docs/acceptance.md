@@ -78,7 +78,7 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A72 | Check isolated VM egress and host mounts | BLOCKED |
 | A73 | Generate PE and ELF reports end to end | BLOCKED |
 | A74 | Verify the release manifest, SBOM, and SHA256SUMS | PASS |
-| A75 | Review the demo, documentation, known limitations, and approval | BLOCKED |
+| A75 | Review the demo, documentation, known limitations, and approval | PASS |
 
 ## Part 01 final verification
 
@@ -271,6 +271,8 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A71–A75 were `NOT RUN` at Pa
 | A72 | BLOCKED | The approved isolated Ubuntu VM and its egress and host-boundary checks are outstanding. |
 | A73 | BLOCKED | Approved ELF end-to-end results are recorded. Genuine MSVC PE reports in the supported isolated environment are outstanding. |
 | A74 | PASS | Verified private source archive, versioned manifest, CycloneDX SBOM, sample reports and complete SHA256SUMS. |
-| A75 | BLOCKED | Reproducible demo, troubleshooting and handover are prepared. Final owner approval is outstanding. |
+| A75 | PASS | The previously verified demo, troubleshooting, limitations and handover are complete. The owner approved the private source-candidate handover at final closeout. |
 
-Total 75 criteria. PASS 66, FAIL 0, BLOCKED 9, NOT RUN 0. Private source candidate verified. Runtime and stable release remain blocked. [Final verification record](development/part-15.md) · [Known limitations](../known-limitations.md)
+At Part 15 delivery, 66 criteria passed and nine were blocked. The owner subsequently approved the demonstrated private source-candidate handover and concluded active development at v1.0.0-rc.1. The approval closes A75. Ubuntu VM, Windows secure-access development, genuine PE evidence and other runtime work are deferred to future maintainers or users. [Final verification record](development/part-15.md) · [Known limitations](../known-limitations.md)
+
+**Closeout totals:** 75 criteria. PASS 67, FAIL 0, BLOCKED 8, NOT RUN 0. Stable release remains blocked.

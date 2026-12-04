@@ -43,3 +43,9 @@ python3 -m unittest discover -s tests/contracts -v
 [Benchmark protocol](docs/runbooks/benchmark.md) · [Quality gates and hosted CI](docs/runbooks/quality-ci.md)
 
 [Technical handover](docs/technical-handover.md) · [Clean installation](docs/runbooks/clean-installation.md) · [Private candidate packaging](docs/runbooks/release.md) · [Demo](docs/runbooks/demo.md) · [Known limitations](known-limitations.md)
+
+## License
+
+Project-owned source and documentation are licensed under MIT (SPDX: `MIT`). [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+The owner concluded active development at the private `v1.0.0-rc.1` source-candidate scope. Runtime validation remains deferred. [Technical handover](docs/technical-handover.md)

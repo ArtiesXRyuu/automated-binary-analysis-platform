@@ -14,7 +14,7 @@ from cyclonedx.validation.json import JsonValidator
 from scripts.quality_security import ROOT, licenses
 
 _RC = "1.0.0rc1"
-_ROOT_FILES = {".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "CMakeLists.txt",
+_ROOT_FILES = {".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "CMakeLists.txt", "LICENSE",
                "README.md", "ROADMAP.md", "THIRD_PARTY_NOTICES.md", "known-limitations.md",
                "pyproject.toml", "tools.lock.json", "uv.lock"}
 _SOURCE_DIRS = {".github": {".yml"}, "configs": {".toml"}, "docs": {".md"},
@@ -88,6 +88,14 @@ def _category(groups):
     return [{"name": "binarylab:scope", "value": name} for name in groups]
 
 
+def project_license(source):
+    project = tomllib.loads(source["pyproject.toml"][1].decode("utf-8"))["project"]
+    license_id = project.get("license")
+    if license_id is not None and (license_id != "MIT" or "LICENSE" not in source):
+        raise ValueError("project license and source inventory disagree")
+    return license_id
+
+
 def sbom(source):
     lock = tomllib.loads(source["uv.lock"][1].decode("utf-8"))
     packages = {_name(row["name"]): row for row in lock["package"]}
@@ -119,9 +127,12 @@ def sbom(source):
                            "licenses": _licensed(recorded["license"]),
                            "externalReferences": [{"type": "distribution", "url": origin}],
                            "properties": _category([k for k, scope in scopes.items() if name in scope])})
+    license_id = project_license(source)
+    owned_license = {"licenses": _licensed(license_id)} if license_id else {}
     for name in ("checked-reader", "build-contract"):
         components.append({"type": "library", "name": name, "version": _RC,
-                           "bom-ref": f"native:{name}", "properties": _category(["native:project-source"])})
+                           "bom-ref": f"native:{name}", "properties": _category(["native:project-source"]),
+                           **owned_license})
     tools = json.loads(source["tools.lock.json"][1])["tools"]
     for tool in tools:
         name = tool["name"]
@@ -136,7 +147,7 @@ def sbom(source):
         components.append(component)
     result = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": components,
               "metadata": {"component": {"type": "application", "name": "binarylab", "version": _RC,
-                                         "bom-ref": "binarylab"}}}
+                                         "bom-ref": "binarylab", **owned_license}}}
     check_sbom(json.dumps(result))
     return result
 
