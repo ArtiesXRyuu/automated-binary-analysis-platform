@@ -4,6 +4,12 @@ This repository implements a static analysis evidence pipeline for authorized ed
 
 LIEF parses metadata, Capstone decodes instructions and Ghidra supplies static analysis and function discovery. The project implements orchestration, validation, provenance, publication and measurement around those engines. The native reader validates byte ranges and arithmetic. It is separate from third-party disassembly. The storage contract verifies source identity and checksums before consumers see committed evidence.
 
+## Owner closeout
+
+The owner selected MIT for project-owned source and documentation and approved the private v1.0.0-rc.1 handover. Active development concluded at that scope. Acceptance A75 records this approval. Stable-release authorization remains a separate decision.
+
+Future maintainers or users can resume the deferred isolated Ubuntu, Windows secure-access implementation, genuine MSVC-generated PE, and runtime validation work from the runtime register. Preserve the benchmark and regression records at their original commits. [Project license](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+
 ## Operation and review
 
 Use the [clean installation](runbooks/clean-installation.md), [demo](runbooks/demo.md), [API contract](contracts/local-api-v1.md) and [job-store runbook](runbooks/job-store.md). Record details of the environment and exact commit with every result. The [benchmark method](runbooks/benchmark.md) describes independent binary-level references, cold and warm ordering and sampled RSS. The benchmark describes five related source families. Compare compiler configurations at fixed evidence boundaries.

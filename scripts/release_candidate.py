@@ -21,6 +21,7 @@ from scripts.release_inventory import (
     checked_text,
     git,
     inventory,
+    project_license,
     sbom,
     sha,
 )
@@ -96,9 +97,11 @@ def _acceptance(source):
     if [name.decode() for name, _ in matches] != [f"A{n:02}" for n in range(1, 76)]:
         raise ValueError("incomplete acceptance matrix")
     counts = Counter(status.decode() for _, status in matches)
+    approval = ("Separate stable-release approval" if project_license(source)
+                else "Project license decision and separate release approval")
     return ({s: counts[s] for s in ("PASS", "FAIL", "BLOCKED", "NOT RUN")},
             [f"{name.decode()}: {status.decode()}" for name, status in matches if status != b"PASS"]
-            + ["Project license decision and separate release approval"])
+            + [approval])
 
 
 def _check_manifest(value, source):
