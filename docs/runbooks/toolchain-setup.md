@@ -4,7 +4,7 @@ Use [tools.lock.json](../../tools.lock.json) for official URLs, digest compariso
 
 ## Provision and verify Python wheels
 
-On the connected provisioning system use CPython 3.12 and uv 0.13.9. Verify the uv distribution from its exact release and recorded digest before installation. Keep the package index at the official PyPI URL. The lock rejects prereleases. `analysis` and `reporting` are separate optional groups for future work. The base dependency `jsonschema` validates manifests. The Part 01 config module still uses only the standard library.
+On the connected provisioning system use CPython 3.12 and uv 0.13.9. Verify the uv distribution from its exact release and recorded digest before installation. Keep the package index at the official PyPI URL. The lock rejects prereleases. `analysis` and `reporting` are separate optional groups. Install both for the Part 13 CLI and loopback API. The base dependency `jsonschema` validates manifests. The Part 01 config module still uses only the standard library.
 
 ```sh
 uv lock --check --no-python-downloads

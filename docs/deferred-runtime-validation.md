@@ -134,3 +134,9 @@ Part 12 source work requires Part 11 review and approval. Preserve the accepted 
 Part 12 verified SQLite lifecycle, Linux process supervision, and committed evidence retrieval on approved ELF inputs in the development environment. A06, A09, A12, A16, A17 and A35 remain blocked. Real PE jobs require approved compiler-generated fixtures and their independent comparisons. The final Linux supervision probes cover supported descendants in separate sessions, including descendants retaining output descriptors. Unconfirmed cleanup reserves the worker slot pending exclusive reconciliation and independent confirmation. Disk and aggregate RSS observations are sampled. Provisioned VM isolation and any stricter whole-job resource controls remain subject to separate validation. The Part 10 CPU contention finding and Part 14 CI follow-up still apply.
 
 Part 13 source work requires Part 12 review and approval. Its consumers must use the committed index and the bounded result reader, preserve the distinction between complete, partial, failed, timed-out, unavailable and corrupt results, and expose only validated identities and sanitized reason codes. Carry forward the existing deferred runtime criteria.
+
+## Part 13 local observations and Part 14 prerequisites
+
+The local reporting surface was verified with approved ELF evidence and the locked development environment. Real compiler-generated PE, Windows filesystem and isolated Ubuntu closure requirements carry forward. Loopback HTTP verification does not establish a multi-user or remote deployment boundary.
+
+Part 14 requires Part 13 review and approval. Reuse the accepted report schemas, exit codes, verified reader, offline CSP and single-worker defaults. Preserve the Part 10 CPU contention observation and existing Part 14 scheduling follow-up when adding quality checks or measuring performance.

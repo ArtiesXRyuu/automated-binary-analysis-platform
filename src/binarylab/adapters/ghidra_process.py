@@ -8,6 +8,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from .._resources import data_file
 from ._transport import MAX_OUTPUT_BYTES, WorkerError, _kill_and_reap, collect_output
 
 GHIDRA_VERSION = "12.2"
@@ -21,7 +22,7 @@ MAX_DISK_ENTRIES = 4096
 MAX_ADDRESS_SPACE = 4 * 1024 * 1024 * 1024
 HEAP_MIB = 768
 MAX_ANALYSIS_SECONDS = 120
-_EXPORTER = Path(__file__).resolve().parents[3] / "ghidra_scripts" / "ExportFunctions.java"
+_EXPORTER = data_file("ghidra_scripts", "ExportFunctions.java")
 _PRLIMIT = Path("/usr/bin/prlimit")
 
 

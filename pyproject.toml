@@ -10,17 +10,28 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = ["jsonschema>=4.23,<5"]
 
+[project.scripts]
+binarylab = "binarylab.entry_point:main"
+
 [project.optional-dependencies]
 analysis = ["lief>=0.16,<1", "capstone>=5,<6", "networkx>=3.4,<4", "pydantic>=2.10,<3"]
 reporting = ["fastapi>=0.115,<1", "jinja2>=3.1,<4", "uvicorn>=0.34,<1"]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3", "httpx==0.28.1"]
 build = ["setuptools==80.9.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["binarylab*"]
+
+[tool.setuptools.package-data]
+binarylab = ["report.html"]
+
+[tool.setuptools.data-files]
+"share/binarylab/schemas" = ["schemas/analysis-v1.json", "schemas/function-features-v1.json", "schemas/report-export-v1.json"]
+"share/binarylab/configs" = ["configs/default.toml"]
+"share/binarylab/ghidra_scripts" = ["ghidra_scripts/ExportFunctions.java"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

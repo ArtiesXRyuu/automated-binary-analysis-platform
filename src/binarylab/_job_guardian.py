@@ -14,10 +14,10 @@ from pathlib import Path
 from ._job_types import MAX_LOG, MAX_RAM, MAX_WORKSPACE, Code, JobError
 from ._job_workspace import consume_capture
 
-_CODE_ROOT = Path(__file__).resolve().parents[2]
+_CODE_ROOT = Path(__file__).resolve().parents[2 if __package__ == "src.binarylab" else 1]
 # The launcher has no user-controlled import names or executable paths.
-_GUARDIAN = "import sys;sys.path.insert(0,sys.argv.pop(1));from src.binarylab._job_guardian import main;sys.exit(main())"
-_WORKER = "import sys;sys.path.insert(0,sys.argv.pop(1));from src.binarylab._job_worker import main;sys.exit(main())"
+_GUARDIAN = f"import sys;sys.path.insert(0,sys.argv.pop(1));from {__package__}._job_guardian import main;sys.exit(main())"
+_WORKER = f"import sys;sys.path.insert(0,sys.argv.pop(1));from {__package__}._job_worker import main;sys.exit(main())"
 EXIT_CODES = {
     21: Code.SNAPSHOT_INVALID, 22: Code.JOB_TIMEOUT, 23: Code.LOG_LIMIT, 24: Code.WORKSPACE_LIMIT,
     25: Code.MEMORY_LIMIT, 26: Code.EXPORT_LIMIT, 27: Code.INVALID_EVIDENCE,

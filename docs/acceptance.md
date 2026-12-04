@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Part 13 evaluates A61–A65. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -64,11 +64,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A58 | Run negative tests for output, log, and disk limits | PASS |
 | A59 | Verify SQLite foreign keys and publication | PASS |
 | A60 | Reconcile crashes and orphaned output and give retries new IDs | PASS |
-| A61 | Verify the CLI exit-code contract | NOT RUN |
-| A62 | Test API health, UUIDs, 404 responses, and partial results | NOT RUN |
-| A63 | Verify HTML escaping and offline static assets | NOT RUN |
-| A64 | Bind to loopback and reject arbitrary paths | NOT RUN |
-| A65 | Verify JSON and HTML export hashes and schema | NOT RUN |
+| A61 | Verify the CLI exit-code contract | PASS |
+| A62 | Test API health, UUIDs, 404 responses, and partial results | PASS |
+| A63 | Verify HTML escaping and offline static assets | PASS |
+| A64 | Bind to loopback and reject arbitrary paths | PASS |
+| A65 | Verify JSON and HTML export hashes and schema | PASS |
 | A66 | Record unit, contract, native, and adapter test evidence | NOT RUN |
 | A67 | Check the target of 25 builds and identify blocked builds | NOT RUN |
 | A68 | Define ground truth for precision and recall | NOT RUN |
@@ -237,4 +237,16 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A56–A75 were `NOT RUN` at Pa
 | A59 | `PASS` | Each connection enabled foreign keys. All four approved ELF jobs produced indexed PARTIAL bundles which passed offline contract, snapshot, artifact and manifest checks. The reader rejected missing, unexpected, linked or altered artifacts and an invalid payload digest even when the artifact hashes matched. |
 | A60 | `PASS` | A claimant killed after claim was recovered and fenced. Injected staging, post-rename and reconciliation failures confirmed rollback, orphan quarantine, safe repeat reconciliation and immutable terminal attempts. A live O0 retry used a fresh UUID and reproduced the original feature payload hash. |
 
-A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A61–A75 remain `NOT RUN`. [Part 12 development record](development/part-12.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A61–A75 were `NOT RUN` at Part 12 delivery. [Part 12 development record](development/part-12.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+
+## Part 13 verification
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| A61 | PASS | The installed CLI returned all six exit codes. Four approved ELF jobs exited 5 under their own UUIDs. Successful retrieval of verified PARTIAL evidence exited 0. |
+| A62 | PASS | TestClient and real HTTP verified health 200, invalid UUID 422, unknown UUID 404 and verified PARTIAL 200. Pending, rejected, failed, timed-out and corrupt cases were checked separately. |
+| A63 | PASS | Autoescape and visible control-character handling passed. Reports required only a hash-allowlisted local stylesheet, with no scripts or remote assets. Offline and served CSP checks passed. |
+| A64 | PASS | Both real sessions bound to 127.0.0.1:8765 and shut down cleanly. Tests rejected non-loopback binding, unexpected Host, arbitrary-path requests and unsupported methods. |
+| A65 | PASS | Four real JSON and HTML exports passed exact output SHA-256 checks. The offline JSON schema, source manifest, nested evidence and feature payload digests were verified. |
+
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A66–A75 remain `NOT RUN`. [Part 13 development record](development/part-13.md) · [Deferred runtime validation](deferred-runtime-validation.md)

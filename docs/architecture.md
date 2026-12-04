@@ -86,3 +86,9 @@ A bounded deterministic projection consumes the verified Part 10 analysis and sn
 Part 12 binds the existing ingestion run UUID, snapshot identity and effective configuration to a SQLite job. The index selects the oldest queued job by UTC timestamp and UUID inside a write transaction. A claim token fences publication, and a supervisor lease protects active attempts from maintenance. The production worker limit is one.
 
 The controller retains the claim while a fixed Linux guardian supervises the static analysis and feature-export processes against one deadline. The controller checks both documents and the snapshot, stages fixed-name artifacts, and conditions database publication on a valid claim and a deadline check before commit. The guardian verifies live ancestry before signaling and keeps a durable marker when reaping cannot be established. Consumers open the committed index entry first and verify the manifest and artifact hashes on every read. Reconciliation acquires an exclusive lease and quarantines uncommitted or invalid evidence without deleting it. See the [job-store runbook](runbooks/job-store.md).
+
+### Part 13 reporting
+
+The installed CLI claims only its own submitted run while using the Part 12 production worker limit. The ordinary queue path keeps its existing oldest-first ordering. Run listing uses parameter-bound, bounded pages and an allowlisted projection. The JSON exporter retains complete verified evidence. Jinja2 generates bounded offline HTML from checked documents and repository-owned styles. Both exports provide a digest over the actual output bytes.
+
+FastAPI opens the index in SQLite read-only mode. The HTTP process is bound to IPv4 loopback, validates Host, and accepts only the enumerated read routes. Committed evidence passes the existing artifact and schema checks before HTML rendering or an API success. View failures leave the original evidence intact. [API contract](contracts/local-api-v1.md)

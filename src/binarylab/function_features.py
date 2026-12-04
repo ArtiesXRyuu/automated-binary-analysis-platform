@@ -15,6 +15,7 @@ from referencing import Registry
 
 from . import _function_feature_evidence as source
 from . import call_graph
+from ._resources import data_file
 from .adapters.ghidra_process import GhidraError
 from .errors import IngestError
 from .evidence import IngestionEvidence
@@ -23,7 +24,7 @@ from .manifest import _invalid_constant, _unique_keys
 
 VERSION = "1.0.0"
 MAX_BYTES = 32 * 1024 * 1024
-_SCHEMA_ROOT = Path(__file__).resolve().parents[2] / "schemas"
+_SCHEMA_ROOT = data_file("schemas", "analysis-v1.json").parent
 
 
 class FeatureExportError(ValueError):

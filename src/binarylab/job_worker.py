@@ -17,12 +17,12 @@ _REQUEST_KEYS = ("run_id", "fixture_id", "binary_id", "config_hash", "size_bytes
                  "snapshot_dev", "snapshot_ino", "config_json")
 
 
-def run_next(store: JobStore, *, toolchain: GhidraToolchain) -> dict | None:
+def run_next(store: JobStore, *, toolchain: GhidraToolchain, run_id: str | None = None) -> dict | None:
     """Run one claimed job and return its independently committed index record."""
     # Toolchain locations are trusted operator configuration, separate from submitted fixture IDs.
     toolchain.validate()
     with store.worker_lease() as lease:
-        claim = store.claim(lease)
+        claim = store.claim(lease, run_id=run_id)
         if claim is None:
             return None
         record = store._descriptor(lease, claim)

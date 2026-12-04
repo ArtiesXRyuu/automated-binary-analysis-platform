@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BinaryLab report export",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "fixture_id": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "binary_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "SUCCESS",
+            "PARTIAL"
+          ]
+        },
+        "created_utc": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "claimed_utc": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "completed_utc": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "result_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason_code": {
+          "type": "null"
+        },
+        "retry_of": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "format": {
+          "enum": [
+            "ELF64",
+            "PE64"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "fixture_id",
+        "binary_id",
+        "config_hash",
+        "status",
+        "created_utc",
+        "claimed_utc",
+        "completed_utc",
+        "result_hash",
+        "reason_code",
+        "retry_of",
+        "size_bytes",
+        "format"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "binary_id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "const": "analysis.json"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 33554432
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "name",
+                "size_bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "const": "function-features.json"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 33554432
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "name",
+                "size_bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "run_id",
+        "binary_id",
+        "config_sha256",
+        "elapsed_ms",
+        "artifacts"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "$ref": "https://binarylab.local/schemas/analysis-v1.json"
+    },
+    "function_features": {
+      "$ref": "https://binarylab.local/schemas/function-features-v1.json"
+    }
+  },
+  "required": [
+    "version",
+    "run",
+    "manifest",
+    "analysis",
+    "function_features"
+  ],
+  "additionalProperties": false
+}
