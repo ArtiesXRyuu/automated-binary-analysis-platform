@@ -12,6 +12,8 @@ from contextlib import suppress
 from enum import StrEnum
 from pathlib import Path
 
+from .._job_workspace import capture_budget_fd, consume_capture
+
 MAX_SNAPSHOT_BYTES = 32 * 1024 * 1024
 MAX_OUTPUT_BYTES = 1024 * 1024
 MAX_WORKER_SECONDS = 30
@@ -36,6 +38,7 @@ class WorkerError(ValueError):
 def _read_output(streams, limit: int, deadline: float, guard: Callable[[], None] | None) -> tuple[bytes, bytes]:
     output = (bytearray(), bytearray())
     total = 0
+    shared = capture_budget_fd.get()
     with selectors.DefaultSelector() as selector:
         for index, stream in enumerate(streams):
             if stream is not None:
@@ -52,6 +55,8 @@ def _read_output(streams, limit: int, deadline: float, guard: Callable[[], None]
                 if not chunk:
                     selector.unregister(key.fileobj)
                     continue
+                if shared is not None:
+                    consume_capture(shared, len(chunk))
                 total += len(chunk)
                 if total > limit:
                     raise WorkerError(WorkerCode.OUTPUT_LIMIT)
