@@ -3,6 +3,8 @@
 import os
 import shutil
 import subprocess
+from contextlib import nullcontext, suppress
+from tempfile import TemporaryFile
 from time import monotonic
 
 from . import _job_evidence as evidence_io
@@ -17,11 +19,14 @@ _REQUEST_KEYS = ("run_id", "fixture_id", "binary_id", "config_hash", "size_bytes
                  "snapshot_dev", "snapshot_ino", "config_json")
 
 
-def run_next(store: JobStore, *, toolchain: GhidraToolchain, run_id: str | None = None) -> dict | None:
+def run_next(store: JobStore, *, toolchain: GhidraToolchain, run_id: str | None = None,
+             observations: dict | None = None) -> dict | None:
     """Run one claimed job and return its independently committed index record."""
     # Toolchain locations are trusted operator configuration, separate from submitted fixture IDs.
     toolchain.validate()
-    with store.worker_lease() as lease:
+    if observations is not None:
+        observations["peak_rss_bytes"] = None
+    with (TemporaryFile() if observations is not None else nullcontext(None)) as metrics, store.worker_lease() as lease:
         claim = store.claim(lease, run_id=run_id)
         if claim is None:
             return None
@@ -46,14 +51,22 @@ def run_next(store: JobStore, *, toolchain: GhidraToolchain, run_id: str | None 
                     os.fsync(directory)
                 os.fsync(staging)
                 store._deadline(claim)
-                guardian = subprocess.Popen(guardian_command(work, claim.deadline, os.getpid()),
+                descriptor = metrics.fileno() if metrics is not None else None
+                command = guardian_command(work, claim.deadline, os.getpid(), descriptor)
+                inherited = (lease.fd,) if descriptor is None else (lease.fd, descriptor)
+                guardian = subprocess.Popen(command,
                                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                            stderr=subprocess.DEVNULL, close_fds=True, pass_fds=(lease.fd,),
+                                            stderr=subprocess.DEVNULL, close_fds=True, pass_fds=inherited,
                                             cwd=work, env={"PATH": os.defpath, "LC_ALL": "C"})
                 guardian_reaped = False
                 try:
                     code = guardian.wait(timeout=max(0, claim.deadline - monotonic()) + 7)
                     guardian_reaped = True
+                    if metrics is not None:
+                        with suppress(OSError):
+                            raw = os.pread(descriptor, 8, 0)
+                            if len(raw) == 8:
+                                observations["peak_rss_bytes"] = int.from_bytes(raw, "little")
                 except subprocess.TimeoutExpired:
                     # A stuck guardian retains its lease. Recovery requires proven cleanup.
                     raise JobError(Code.SUPERVISION_FAILED) from None

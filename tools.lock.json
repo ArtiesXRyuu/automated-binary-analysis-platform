@@ -450,19 +450,70 @@
     {
       "name": "setuptools",
       "candidate_version": null,
-      "selected_version": "80.9.0",
-      "official_url": "https://pypi.org/project/setuptools/80.9.0/",
+      "selected_version": "84.1.0",
+      "official_url": "https://pypi.org/project/setuptools/84.1.0/",
       "supported_platforms": [
         "Linux x86-64 / CPython 3.12"
       ],
       "license": "MIT",
-      "artifact_url": "https://files.pythonhosted.org/packages/a3/dc/17031897dae0efacfea57dfd3a82fdd2a2aeb58e0ff71b77b87e44edc772/setuptools-80.9.0-py3-none-any.whl",
-      "publisher_sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
-      "local_sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
-      "installed_version": "80.9.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/18/02/b4bbb90f8f29e334898ff45c6d9b1fffaa6f378017052b3023a06262b5f7/setuptools-84.1.0-py3-none-any.whl",
+      "publisher_sha256": "5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9",
+      "local_sha256": "5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9",
+      "installed_version": "84.1.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
       "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+    },
+    {
+      "name": "coverage",
+      "candidate_version": null,
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "verification_method": "PyPI publisher wheel SHA-256 and locked quality group",
+      "limitations": "Part 14 quality tooling. Wheel identity is specific to the selected Linux environment.",
+      "selected_version": "7.10.7",
+      "official_url": "https://pypi.org/project/coverage/7.10.7/",
+      "license": "Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/a6/90/a64aaacab3b37a17aaedd83e8000142561a29eb262cede42d94a67f7556b/coverage-7.10.7-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "publisher_sha256": "314f2c326ded3f4b09be11bc282eb2fc861184bc95748ae67b360ac962770be7",
+      "local_sha256": "314f2c326ded3f4b09be11bc282eb2fc861184bc95748ae67b360ac962770be7",
+      "installed_version": "7.10.7",
+      "status": "VERIFIED"
+    },
+    {
+      "name": "pip-audit",
+      "candidate_version": null,
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "verification_method": "PyPI publisher wheel SHA-256 and locked quality group",
+      "limitations": "Part 14 quality tooling. Wheel identity is specific to the selected Linux environment.",
+      "selected_version": "2.9.0",
+      "official_url": "https://pypi.org/project/pip-audit/2.9.0/",
+      "license": "Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/43/9e/f4dfd9d3dadb6d6dc9406f1111062f871e2e248ed7b584cca6020baf2ac1/pip_audit-2.9.0-py3-none-any.whl",
+      "publisher_sha256": "348b16e60895749a0839875d7cc27ebd692e1584ebe5d5cb145941c8e25a80bd",
+      "local_sha256": "348b16e60895749a0839875d7cc27ebd692e1584ebe5d5cb145941c8e25a80bd",
+      "installed_version": "2.9.0",
+      "status": "VERIFIED"
+    },
+    {
+      "name": "detect-secrets",
+      "candidate_version": null,
+      "supported_platforms": [
+        "Linux x86-64 / CPython 3.12"
+      ],
+      "verification_method": "PyPI publisher wheel SHA-256 and locked quality group",
+      "limitations": "Part 14 quality tooling. Wheel identity is specific to the selected Linux environment.",
+      "selected_version": "1.5.0",
+      "official_url": "https://pypi.org/project/detect-secrets/1.5.0/",
+      "license": "Apache-2.0",
+      "artifact_url": "https://files.pythonhosted.org/packages/4e/5e/4f5fe4b89fde1dc3ed0eb51bd4ce4c0bca406246673d370ea2ad0c58d747/detect_secrets-1.5.0-py3-none-any.whl",
+      "publisher_sha256": "e24e7b9b5a35048c313e983f76c4bd09dad89f045ff059e354f9943bf45aa060",
+      "local_sha256": "e24e7b9b5a35048c313e983f76c4bd09dad89f045ff059e354f9943bf45aa060",
+      "installed_version": "1.5.0",
+      "status": "VERIFIED"
     }
   ]
 }

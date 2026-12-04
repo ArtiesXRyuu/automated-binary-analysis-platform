@@ -1,0 +1,463 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "environment",
+    "sampling",
+    "builds"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "sampling": {
+      "type": "string"
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 25,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "family",
+          "variant",
+          "source_sha256",
+          "build_status",
+          "provenance",
+          "identity",
+          "ground_truth",
+          "runs",
+          "performance",
+          "closure"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "family": {
+            "enum": [
+              "arithmetic",
+              "branch",
+              "loop",
+              "direct",
+              "recursion"
+            ]
+          },
+          "variant": {
+            "enum": [
+              "elf-o0",
+              "elf-o2",
+              "elf-stripped",
+              "pe-od",
+              "pe-o2"
+            ]
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "build_status": {
+            "enum": [
+              "PASS",
+              "FAILED",
+              "BLOCKED",
+              "NOT_RUN"
+            ]
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "sha256",
+                  "size_bytes"
+                ],
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ground_truth": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "run_id",
+                "kind",
+                "status",
+                "wall_seconds",
+                "reason",
+                "config_sha256",
+                "peak_rss_bytes",
+                "input_bytes",
+                "output_bytes",
+                "payload_sha256",
+                "accuracy"
+              ],
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "enum": [
+                    "cold",
+                    "warm"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "SUCCESS",
+                    "PARTIAL",
+                    "FAILED",
+                    "REJECTED",
+                    "TIMEOUT"
+                  ]
+                },
+                "wall_seconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "config_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "peak_rss_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "input_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "output_bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payload_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "accuracy": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "functions",
+                        "outside",
+                        "uncertain",
+                        "cfg"
+                      ],
+                      "properties": {
+                        "functions": {
+                          "type": "object",
+                          "required": [
+                            "tp",
+                            "fp",
+                            "fn",
+                            "precision",
+                            "recall",
+                            "f1"
+                          ],
+                          "properties": {
+                            "tp": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "fp": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "fn": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "precision": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "recall": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "f1": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "outside": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "uncertain": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "cfg": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "evidence_status",
+                                "tp",
+                                "fp",
+                                "fn",
+                                "precision",
+                                "recall",
+                                "f1"
+                              ],
+                              "properties": {
+                                "evidence_status": {
+                                  "type": "string"
+                                },
+                                "tp": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "fp": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "fn": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "precision": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "recall": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "f1": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "completed",
+                  "unexecuted",
+                  "median_warm_seconds",
+                  "maximum_seconds",
+                  "peak_sampled_rss_bytes",
+                  "timeouts",
+                  "failures",
+                  "timeout_rate"
+                ],
+                "properties": {
+                  "completed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unexecuted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "median_warm_seconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "maximum_seconds": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "peak_sampled_rss_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "timeouts": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "failures": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "timeout_rate": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

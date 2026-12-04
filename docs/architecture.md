@@ -92,3 +92,7 @@ The controller retains the claim while a fixed Linux guardian supervises the sta
 The installed CLI claims only its own submitted run while using the Part 12 production worker limit. The ordinary queue path keeps its existing oldest-first ordering. Run listing uses parameter-bound, bounded pages and an allowlisted projection. The JSON exporter retains complete verified evidence. Jinja2 generates bounded offline HTML from checked documents and repository-owned styles. Both exports provide a digest over the actual output bytes.
 
 FastAPI opens the index in SQLite read-only mode. The HTTP process is bound to IPv4 loopback, validates Host, and accepts only the enumerated read routes. Committed evidence passes the existing artifact and schema checks before HTML rendering or an API success. View failures leave the original evidence intact. [API contract](contracts/local-api-v1.md)
+
+### Part 14 quality evidence
+
+The benchmark harness compiles repository-owned educational sources in an isolated campaign workspace and verifies static references before submitting jobs. It uses the production job store and guardian. An optional inherited descriptor carries a sampled RSS observation to the controller and leaves the immutable analysis and feature contracts unchanged. Versioned benchmark and quality summaries record measured outputs and remaining gaps. Hosted CI executes the supported serial and native regression gates, independently of the separate local Ghidra campaign. [Benchmark protocol](runbooks/benchmark.md) · [CI runbook](runbooks/quality-ci.md)

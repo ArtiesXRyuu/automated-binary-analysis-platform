@@ -33,8 +33,11 @@ def exit_code(code: Code) -> int:
     return _CODES.get(code, _CODES[Code.WORKER_FAILED])
 
 
-def guardian_command(work: Path, deadline: float, supervisor: int) -> list[str]:
-    return [sys.executable, "-I", "-B", "-c", _GUARDIAN, str(_CODE_ROOT), str(work), str(deadline), str(supervisor)]
+def guardian_command(work: Path, deadline: float, supervisor: int, metrics_fd: int | None = None) -> list[str]:
+    command = [sys.executable, "-I", "-B", "-c", _GUARDIAN, str(_CODE_ROOT), str(work), str(deadline), str(supervisor)]
+    if metrics_fd is not None:
+        command.append(str(metrics_fd))
+    return command
 
 
 def _subreaper() -> None:
@@ -180,7 +183,7 @@ def _cleanup(child: subprocess.Popen) -> None:
 
 
 def supervise(command: list[str], work: Path, deadline: float, supervisor: int, *,
-              max_log=MAX_LOG, max_workspace=MAX_WORKSPACE, max_ram=MAX_RAM) -> int:
+              max_log=MAX_LOG, max_workspace=MAX_WORKSPACE, max_ram=MAX_RAM, metrics_fd=None) -> int:
     """Supervise a trusted, fixed child in this dedicated process."""
     _subreaper()
     marker = work / "supervisor.active"
@@ -190,6 +193,7 @@ def supervise(command: list[str], work: Path, deadline: float, supervisor: int, 
         os.fsync(stream.fileno())
     work_fd = os.open(work, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     log_fd = os.memfd_create("binarylab-capture", os.MFD_CLOEXEC)
+    peak = None
     try:
         os.write(log_fd, max_log.to_bytes(8, "little"))
         os.fsync(work_fd)
@@ -217,7 +221,10 @@ def supervise(command: list[str], work: Path, deadline: float, supervisor: int, 
                         raise JobError(Code.JOB_TIMEOUT)
                     if os.getppid() != supervisor:
                         raise JobError(Code.SUPERVISION_FAILED)
-                    if _rss(_descendants()) > max_ram:
+                    rss = _rss(_descendants())
+                    if metrics_fd is not None and rss:
+                        peak = max(peak or 0, rss)
+                    if rss > max_ram:
                         raise JobError(Code.MEMORY_LIMIT)
                     _workspace_size(work, max_workspace)
                     for key, _ in selector.select(min(0.05, remaining)):
@@ -237,17 +244,21 @@ def supervise(command: list[str], work: Path, deadline: float, supervisor: int, 
             marker.unlink()
             os.fsync(work_fd)
     finally:
+        if metrics_fd is not None and peak is not None:
+            with suppress(OSError):
+                os.pwrite(metrics_fd, peak.to_bytes(8, "little"), 0)
         os.close(log_fd)
         os.close(work_fd)
 
 
 def main() -> int:
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in {4, 5}:
         return exit_code(Code.SUPERVISION_FAILED)
     try:
         work, deadline, owner = Path(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3])
         command = [sys.executable, "-I", "-B", "-c", _WORKER, str(_CODE_ROOT)]
-        return supervise(command, work, deadline, owner)
+        metrics_fd = int(sys.argv[4]) if len(sys.argv) == 5 else None
+        return supervise(command, work, deadline, owner, metrics_fd=metrics_fd)
     except JobError as exc:
         return exit_code(exc.code)
     except OSError:

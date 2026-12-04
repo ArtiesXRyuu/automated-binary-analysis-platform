@@ -140,3 +140,9 @@ Part 13 source work requires Part 12 review and approval. Its consumers must use
 The local reporting surface was verified with approved ELF evidence and the locked development environment. Real compiler-generated PE, Windows filesystem and isolated Ubuntu closure requirements carry forward. Loopback HTTP verification does not establish a multi-user or remote deployment boundary.
 
 Part 14 requires Part 13 review and approval. Reuse the accepted report schemas, exit codes, verified reader, offline CSP and single-worker defaults. Preserve the Part 10 CPU contention observation and existing Part 14 scheduling follow-up when adding quality checks or measuring performance.
+
+## Part 14 local observations and Part 15 prerequisites
+
+The five-family matrix records ten MSVC targets as blocked pending the approved Windows compiler, linker and independent PE evidence. Existing A06, A09, A12, A16, A17 and A35 closure requirements carry forward. Full isolated Ubuntu Ghidra acceptance remains independent of hosted CI. The inherited HTTPX TestClient deprecation remains a test-only compatibility follow-up while the locked transport continues to pass.
+
+Part 15 requires review and approval of the benchmark and quality evidence, resolution or explicit disposition of open checks, and the existing controlled release prerequisites. Preserve the single-worker limits and the Part 10 scheduling record.
