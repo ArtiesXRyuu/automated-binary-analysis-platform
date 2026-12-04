@@ -17,3 +17,9 @@ Check the size and contents of logs and engine outputs before they cross the VM 
 
 
 Part 03 verifies manifest approval and byte limits, uses descriptor-relative no-follow resolution, and binds source bytes and SHA-256 to the same readable descriptor. It rejects a foreign or changed snapshot at integrity verification. Atomic no-replace publication and private permissions are storage controls. Protect the trusted manifest and directory ancestors from untrusted writers, and expose the verified snapshot through the isolated runtime boundary before analysis. Windows reparse-point and ACL validation is deferred. [Ingestion trust assumptions](runbooks/safe-ingestion.md) · [Deferred validation](deferred-runtime-validation.md)
+
+### Candidate integrity and the runtime boundary
+
+Candidate archives are source-only and checked against the committed repository inventory. Report samples come from verified project-authored ELF results. The archive verifier rejects links, unexpected paths, active HTML content and digest mismatches. SHA-256 checks content integrity against recorded references. Trusting a publisher requires separate authentication.
+
+Application byte and output limits, process rlimits, deadlines and sampled resource monitoring provide distinct controls. The process guardian performs lifecycle tracking and cleanup under the supported process model. VM isolation must be established independently through account, network, device and host integration checks. [Known limitations](../known-limitations.md)

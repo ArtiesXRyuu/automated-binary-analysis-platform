@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Part 13 evaluates A61–A65. Part 14 evaluates A66–A70. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Part 13 evaluates A61–A65. Part 14 evaluates A66–A70. Part 15 evaluates A71–A75. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -74,11 +74,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A68 | Define ground truth for precision and recall | PASS |
 | A69 | Measure wall time, RSS, and timeouts | PASS |
 | A70 | Pin CI SHAs, verify the lock, and scan secrets and licenses | PASS |
-| A71 | Verify a clean clone and reinstall | NOT RUN |
-| A72 | Check isolated VM egress and host mounts | NOT RUN |
-| A73 | Generate PE and ELF reports end to end | NOT RUN |
-| A74 | Verify the release manifest, SBOM, and SHA256SUMS | NOT RUN |
-| A75 | Review the demo, documentation, known limitations, and approval | NOT RUN |
+| A71 | Verify a clean clone and reinstall | PASS |
+| A72 | Check isolated VM egress and host mounts | BLOCKED |
+| A73 | Generate PE and ELF reports end to end | BLOCKED |
+| A74 | Verify the release manifest, SBOM, and SHA256SUMS | PASS |
+| A75 | Review the demo, documentation, known limitations, and approval | BLOCKED |
 
 ## Part 01 final verification
 
@@ -261,4 +261,16 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A66–A75 were `NOT RUN` at Pa
 | A69 | PASS | Sixty serial ELF runs supplied wall time, sampled tree RSS and job status. All completed as PARTIAL. No timeouts or failures were observed in this campaign. |
 | A70 | PASS | Official Git refs verified all action pins. Hash-verified dependency checks, the refreshed PyPI audit, secret scan and license policy checks passed locally. Hosted workflow execution is tracked separately. |
 
-A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A71–A75 remain `NOT RUN`. [Part 14 development record](development/part-14.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A71–A75 were `NOT RUN` at Part 14 delivery. [Part 14 development record](development/part-14.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+
+## Part 15 verification
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| A71 | PASS | Clean candidate checkout, hash-verified reinstall, installed CLI, native build and approved ELF reports. |
+| A72 | BLOCKED | The approved isolated Ubuntu VM and its egress and host-boundary checks are outstanding. |
+| A73 | BLOCKED | Approved ELF end-to-end results are recorded. Genuine MSVC PE reports in the supported isolated environment are outstanding. |
+| A74 | PASS | Verified private source archive, versioned manifest, CycloneDX SBOM, sample reports and complete SHA256SUMS. |
+| A75 | BLOCKED | Reproducible demo, troubleshooting and handover are prepared. Final owner approval is outstanding. |
+
+Total 75 criteria. PASS 66, FAIL 0, BLOCKED 9, NOT RUN 0. Private source candidate verified. Runtime and stable release remain blocked. [Final verification record](development/part-15.md) · [Known limitations](../known-limitations.md)

@@ -28,7 +28,7 @@ def _run(command, root, expected, *, timeout=310):
     return result.stdout, result.stderr
 
 
-def _exports(cli, root, output, fixture, references):
+def _exports(cli, root, output, fixture, references, identities=None):
     raw, diagnostic = _run([cli, "analyze", "--fixture-id", fixture, "--profile", "full"], root, 5)
     assert not diagnostic
     run = json.loads(raw)
@@ -52,13 +52,18 @@ def _exports(cli, root, output, fixture, references):
                 assert export["analysis"] == json.loads(artifacts["analysis.json"])
                 assert export["function_features"] == json.loads(artifacts["function-features.json"])
                 payload = export["function_features"]["payload_sha256"]
-                assert payload == references[fixture]
+                same_identity = identities is None or (
+                    run["binary_id"], run["config_hash"]) == identities[fixture]
+                if same_identity:
+                    assert payload == references[fixture]
             else:
                 assert run_id.encode("ascii") in raw and b"Content-Security-Policy" in raw
         with verified_input(root, row):
             assert os.path.samestat(pin, snapshot.snapshot_path.stat())
     return {"fixture": fixture, "run_id": run_id, "status": "PARTIAL", "exit": 5,
-            "exports": summaries, "manifest_sha256": run["result_hash"], "payload_sha256": payload}
+            "exports": summaries, "manifest_sha256": run["result_hash"], "payload_sha256": payload,
+            "binary_id": run["binary_id"], "config_sha256": run["config_hash"],
+            "historical_payload_verified": same_identity}
 
 
 def _socket_bind(pid: int) -> str:
@@ -132,18 +137,32 @@ def _smoke(cli, root, jobs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
-    cli = str(parser.parse_args().cli.resolve())
+    parser.add_argument("--rebuilt-fixtures", action="store_true", help="Compare payloads only for matching binary identities")
+    args = parser.parse_args()
+    cli = str(args.cli.resolve())
     output = ROOT / "workspace/part13"
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix="campaign-", dir=output))
     development = (ROOT / "docs/development/part-11.md").read_text(encoding="utf-8")
     references = dict(re.findall(r"^\| ([\w-]+) \| `([0-9a-f]{64})` \|$", development, re.MULTILINE))
+    identities = None
+    if args.rebuilt_fixtures:
+        accepted = (ROOT / "docs/development/part-12.md").read_text(encoding="utf-8")
+        builds = dict(re.findall(
+            r"^### ([\w-]+)\n\n- Run UUID: [^\n]+\n- Binary identity: `(sha256:[0-9a-f]{64})`",
+            accepted, re.MULTILINE,
+        ))
+        benchmark = (ROOT / "docs/development/part-14.md").read_text(encoding="utf-8")
+        config = re.search(r"Effective configuration SHA-256 was `([0-9a-f]{64})`", benchmark)
+        if config is None:
+            raise RuntimeError("historical configuration identity is unavailable")
+        identities = {fixture: (identity, config[1]) for fixture, identity in builds.items()}
     _run([cli, "doctor"], ROOT, 0)
-    jobs = [_exports(cli, ROOT, output, fixture, references) for fixture in FIXTURES]
+    jobs = [_exports(cli, ROOT, output, fixture, references, identities) for fixture in FIXTURES]
     control = output / "control"
     control.mkdir(mode=0o700)
     manifest = _build_control(control, load_config(ROOT / "configs/default.toml"), output / "control-build.json")
-    jobs.append(_exports(cli, control, output, "call-graph-elf-control", references))
+    jobs.append(_exports(cli, control, output, "call-graph-elf-control", references, identities))
     binds = [_smoke(cli, ROOT, jobs[:3]), _smoke(cli, control, jobs[3:])]
     result = {"jobs": jobs, "binds": binds, "control_manifest": manifest, "output": str(output.relative_to(ROOT))}
     print(json.dumps(result, indent=2))

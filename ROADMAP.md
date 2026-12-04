@@ -19,3 +19,5 @@
 | 15 | Security gate, release, and demo | `release/v1.0.0-rc.1` |
 
 Each part starts after the user accepts the previous one. Record commands, results, and blockers in the [acceptance matrix](docs/acceptance.md).
+
+The v1.0.0-rc.1 branch delivers the final private source candidate. The [acceptance matrix](docs/acceptance.md) tracks the distinct runtime and approval gates for stable release.

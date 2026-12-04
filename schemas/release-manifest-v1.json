@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidate_version", "python_package_version", "source_commit",
+               "artifacts", "toolchain", "schemas", "acceptance", "blockers"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "candidate_version": {"const": "v1.0.0-rc.1"},
+    "python_package_version": {"const": "1.0.0rc1"},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "artifacts": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "size_bytes", "sha256"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z0-9.-]+$"},
+          "size_bytes": {"type": "integer", "minimum": 1, "maximum": 33554432},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "toolchain": {"type": "object", "additionalProperties": {"type": "string"}},
+    "schemas": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+    "acceptance": {
+      "type": "object", "additionalProperties": false, "required": ["PASS", "FAIL", "BLOCKED", "NOT RUN"],
+      "properties": {
+        "PASS": {"type": "integer", "minimum": 0, "maximum": 75},
+        "FAIL": {"type": "integer", "minimum": 0, "maximum": 75},
+        "BLOCKED": {"type": "integer", "minimum": 0, "maximum": 75},
+        "NOT RUN": {"type": "integer", "minimum": 0, "maximum": 75}
+      }
+    },
+    "blockers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+  }
+}

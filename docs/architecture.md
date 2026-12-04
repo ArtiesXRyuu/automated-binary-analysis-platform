@@ -96,3 +96,7 @@ FastAPI opens the index in SQLite read-only mode. The HTTP process is bound to I
 ### Part 14 quality evidence
 
 The benchmark harness compiles repository-owned educational sources in an isolated campaign workspace and verifies static references before submitting jobs. It uses the production job store and guardian. An optional inherited descriptor carries a sampled RSS observation to the controller and leaves the immutable analysis and feature contracts unchanged. Versioned benchmark and quality summaries record measured outputs and remaining gaps. Hosted CI executes the supported serial and native regression gates, independently of the separate local Ghidra campaign. [Benchmark protocol](runbooks/benchmark.md) · [CI runbook](runbooks/quality-ci.md)
+
+### Part 15 candidate boundary
+
+The source candidate is built from an exact clean Git inventory. Independent archive verification matches every regular member to committed bytes. The package also carries an offline CycloneDX inventory and allowlisted educational reports obtained from verified SQLite results. A versioned manifest and SHA256SUMS cover the package inventory. [Release runbook](runbooks/release.md)
