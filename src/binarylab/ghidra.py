@@ -12,6 +12,7 @@ from referencing import Registry
 from referencing.exceptions import Unresolvable
 
 from . import _posix, disassembly
+from ._job_workspace import analysis_temp_root
 from .adapters._transport import MAX_SNAPSHOT_BYTES
 from .adapters.ghidra_evidence import normalize
 from .adapters.ghidra_process import (
@@ -55,7 +56,7 @@ def _analyze_snapshot(evidence: IngestionEvidence, *, repository: Path, config: 
                 ranges = [(int(r["file_offset"]["value"], 16), r["requested_bytes"])
                           for r in document["extensions"]["binarylab.disassembly"]["ranges"]]
                 data = buffer.getvalue()
-                with TemporaryDirectory(prefix="binarylab-ghidra-", dir="/tmp") as job:
+                with TemporaryDirectory(prefix="binarylab-ghidra-", dir=analysis_temp_root.get()) as job:
                     args = (toolchain, Path(job), data, evidence.binary_id[7:], evidence.declared_format, ranges, limits)
                     if xrefs:
                         from .call_graph import _normalize

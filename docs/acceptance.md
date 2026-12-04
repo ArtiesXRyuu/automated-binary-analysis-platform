@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -59,11 +59,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A53 | Distinguish null and partial feature results | PASS |
 | A54 | Verify deterministic binary-local IDs and address types | PASS |
 | A55 | Test the consumer contract for Diffing and Forensics | PASS |
-| A56 | Verify atomic job claims with two competing workers | NOT RUN |
-| A57 | Terminate the process tree on timeout | NOT RUN |
-| A58 | Run negative tests for output, log, and disk limits | NOT RUN |
-| A59 | Verify SQLite foreign keys and publication | NOT RUN |
-| A60 | Reconcile crashes and orphaned output and give retries new IDs | NOT RUN |
+| A56 | Verify atomic job claims with two competing workers | PASS |
+| A57 | Terminate the process tree on timeout | PASS |
+| A58 | Run negative tests for output, log, and disk limits | PASS |
+| A59 | Verify SQLite foreign keys and publication | PASS |
+| A60 | Reconcile crashes and orphaned output and give retries new IDs | PASS |
 | A61 | Verify the CLI exit-code contract | NOT RUN |
 | A62 | Test API health, UUIDs, 404 responses, and partial results | NOT RUN |
 | A63 | Verify HTML escaping and offline static assets | NOT RUN |
@@ -225,4 +225,16 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A51–A75 were `NOT RUN` at Pa
 | A54 | `PASS` | Tests verified stable binary and address-scoped IDs, previous ID mapping, executable coverage, canonical ordering and distinct PE RVA, ELF link-time VA and file offsets. |
 | A55 | `PASS` | Independent consumer entry points read all four real reports. Tests verified minor and patch compatibility, unsupported major rejection and unknown build and runtime mapping values. |
 
-A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A56–A75 remain `NOT RUN`. [Part 11 development record](development/part-11.md) · [Deferred validation](deferred-runtime-validation.md)
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A56–A75 were `NOT RUN` at Part 11 delivery. [Part 11 development record](development/part-11.md) · [Deferred validation](deferred-runtime-validation.md)
+
+## Part 12 verification
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| A56 | `PASS` | Two independent SQLite connections claimed one queued job exactly once. With two queued jobs and an explicit test limit of two, the workers received distinct claims. The default capacity of one, stale token rejection, lock contention and rollback also passed. |
+| A57 | `PASS` | Real Linux tests demonstrated deadline cleanup and reaping of nested children in separate sessions and cleanup on controller failure. A live ELF job with a one-second deadline recorded TIMEOUT and no published result. Descendants retaining output descriptors were also reaped. An injected confirmation failure retained the marker and reserved the worker slot. The scope is the supported development process tree. |
+| A58 | `PASS` | Tests rejected a log flood, a shared capture overrun, an oversized export and sampled scratch disk and RSS overruns. Scratch and aggregate RSS checks use sampling. |
+| A59 | `PASS` | Each connection enabled foreign keys. All four approved ELF jobs produced indexed PARTIAL bundles which passed offline contract, snapshot, artifact and manifest checks. The reader rejected missing, unexpected, linked or altered artifacts and an invalid payload digest even when the artifact hashes matched. |
+| A60 | `PASS` | A claimant killed after claim was recovered and fenced. Injected staging, post-rename and reconciliation failures confirmed rollback, orphan quarantine, safe repeat reconciliation and immutable terminal attempts. A live O0 retry used a fresh UUID and reproduced the original feature payload hash. |
+
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A61–A75 remain `NOT RUN`. [Part 12 development record](development/part-12.md) · [Deferred runtime validation](deferred-runtime-validation.md)
