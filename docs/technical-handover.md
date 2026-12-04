@@ -1,0 +1,15 @@
+# Technical handover
+
+This repository implements a static analysis evidence pipeline for authorized educational ELF64 and PE64 inputs. The [roadmap](../ROADMAP.md) records the fifteen parts. The original engineering work includes architecture and tool locks, approved fixtures, secure snapshot ingestion, a C++ checked reader, validating PE/ELF adapters, bounded disassembly and headless exports, graph checking, function features, a fenced SQLite job store, read-only CLI/API and offline views, and reproducible benchmark, CI and candidate packaging controls.
+
+LIEF parses metadata, Capstone decodes instructions and Ghidra supplies static analysis and function discovery. The project implements orchestration, validation, provenance, publication and measurement around those engines. The native reader validates byte ranges and arithmetic. It is separate from third-party disassembly. The storage contract verifies source identity and checksums before consumers see committed evidence.
+
+## Operation and review
+
+Use the [clean installation](runbooks/clean-installation.md), [demo](runbooks/demo.md), [API contract](contracts/local-api-v1.md) and [job-store runbook](runbooks/job-store.md). Record details of the environment and exact commit with every result. The [benchmark method](runbooks/benchmark.md) describes independent binary-level references, cold and warm ordering and sampled RSS. The benchmark describes five related source families. Compare compiler configurations at fixed evidence boundaries.
+
+The [acceptance matrix](acceptance.md), [final verification record](development/part-15.md), [known limitations](../known-limitations.md) and [runtime register](deferred-runtime-validation.md) govern the handover. Stable release needs the genuine runtime evidence and approval described there. Disk and process limits are local controls. The supported service trust boundary is an operator-owned workspace and IPv4 loopback.
+
+## Interview and portfolio wording
+
+Designed a static-analysis evidence platform for approved ELF64 and PE64 educational inputs using LIEF, Capstone and Ghidra. Implemented checked byte reads, secure artifact intake, validated function and graph contracts, supervised jobs, immutable publication and measured ELF benchmarks. Demonstrate only the technologies, environments, results and limitations recorded in the acceptance evidence.
