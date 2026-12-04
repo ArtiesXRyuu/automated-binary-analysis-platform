@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{ policy }}">
+<title>BinaryLab analysis · {{ run.fixture_id }}</title>
+<style>{{ style }}</style>
+</head>
+<body>
+<main>
+<header>
+<h1>{{ run.fixture_id }}</h1>
+<p><strong class="status">{{ run.status }}</strong> &nbsp; {{ run.format }} · {{ run.size_bytes }} bytes</p>
+<dl>
+<dt>Run</dt><dd><code>{{ run.run_id }}</code></dd>
+<dt>Binary</dt><dd><code>{{ run.binary_id }}</code></dd>
+<dt>Configuration SHA-256</dt><dd><code>{{ run.config_hash }}</code></dd>
+<dt>Manifest SHA-256</dt><dd><code>{{ run.result_hash }}</code></dd>
+<dt>Feature payload SHA-256</dt><dd><code>{{ payload_sha256 }}</code></dd>
+<dt>Architecture</dt><dd>{{ architecture }}</dd>
+<dt>Address spaces</dt><dd>{{ address_spaces | join(', ') }}</dd>
+</dl>
+<p>Committed evidence verified against the result manifest and analysis contracts. COMPLETE, PARTIAL and UNKNOWN describe observation coverage. A null value is unavailable. A displayed zero is a recorded value.</p>
+</header>
+{% for table in tables %}
+<section>
+<h2>{{ table.title }}</h2>
+{% if table.rows %}
+<div class="table"><table>
+<caption>Showing {{ table.rows | length }} of {{ table.total }} records</caption>
+<thead><tr>{% for label in table.headers %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>{{ table.total }} records available for this view.</p>{% endif %}
+</section>
+{% endfor %}
+<section>
+<h2>Control-flow graphs</h2>
+{% if graphs %}
+<p>Bounded view. The JSON export preserves the complete verified graph data.</p>
+{% for graph in graphs %}
+<details>
+<summary>{{ graph.name }} · {{ graph.status }} · {{ graph.nodes | length }} nodes</summary>
+<ul>{% for id, span in graph.nodes %}<li class="graph-node"><code>{{ id }}</code> {{ span }}</li>{% endfor %}</ul>
+<ul>{% for source, target, kind in graph.edges %}<li><code>{{ source }}</code> → <code>{{ target }}</code> · {{ kind }}</li>{% endfor %}</ul>
+</details>
+{% endfor %}
+{% else %}<p>No verified control-flow graphs are available.</p>{% endif %}
+</section>
+</main>
+</body>
+</html>

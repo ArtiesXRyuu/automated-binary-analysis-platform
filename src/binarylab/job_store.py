@@ -92,12 +92,21 @@ def _effective(config: dict) -> dict:
 class JobStore:
     """Use the fixed private job store within an operator-owned checkout."""
 
-    def __init__(self, repository: Path, *, max_active: int = 1):
+    def __init__(self, repository: Path, *, max_active: int = 1, read_only: bool = False):
         if type(max_active) is not int or not 1 <= max_active <= 2:
             raise ValueError("invalid supervisor worker limit")
         self.repository = repository.absolute()
         self.path = self.repository.joinpath(*_DIR)
         self.max_active = max_active
+        self.read_only = read_only
+        if read_only:
+            _posix.require_secure_io()
+            with self.connection() as conn:
+                if (conn.execute("PRAGMA user_version").fetchone()[0] != 1
+                        or conn.execute("PRAGMA journal_mode").fetchone()[0] != "delete"
+                        or _schema_objects(conn) != _expected_schema()):
+                    raise JobError(Code.INCOMPATIBLE_DATABASE)
+            return
         try:
             _posix.require_secure_io()
             with self._roots(create=True) as root:
@@ -144,7 +153,9 @@ class JobStore:
                 self._check_file(root, "index.sqlite3")
             except OSError:
                 raise JobError(Code.UNSAFE_STORE) from None
-            with closing(sqlite3.connect(self.path / "index.sqlite3", timeout=0.25, isolation_level=None)) as conn:
+            path = self.path / "index.sqlite3"
+            target = path.as_uri() + "?mode=ro" if self.read_only else path
+            with closing(sqlite3.connect(target, uri=self.read_only, timeout=0.25, isolation_level=None)) as conn:
                 conn.row_factory = sqlite3.Row
                 conn.execute("PRAGMA foreign_keys=ON")
                 conn.execute("PRAGMA synchronous=FULL")
@@ -255,11 +266,14 @@ class JobStore:
             rejected = conn.execute("SELECT * FROM submissions_rejected WHERE submission_id=?", (run_id,)).fetchone()
             return dict(rejected) if rejected else None
 
-    def claim(self, lease: WorkerLease) -> Claim | None:
+    def claim(self, lease: WorkerLease, *, run_id: str | None = None) -> Claim | None:
         self._active(lease)
+        if run_id is not None:
+            canonical_run(run_id)
         with self._transaction() as conn:
-            queued = conn.execute("""SELECT run_id,config_json FROM runs WHERE status='QUEUED'
-                                     ORDER BY created_utc,run_id LIMIT 1""").fetchone()
+            queued = conn.execute(
+                """SELECT run_id,config_json FROM runs WHERE status='QUEUED' AND (? IS NULL OR run_id=?)
+                   ORDER BY created_utc,run_id LIMIT 1""", (run_id, run_id)).fetchone()
             if queued is None:
                 return None
             config = json.loads(queued["config_json"])

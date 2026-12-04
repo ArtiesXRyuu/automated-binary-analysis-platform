@@ -76,7 +76,7 @@ def _under(path: str, root: tuple[str, ...]) -> tuple[str, ...]:
     return parts
 
 
-def load_fixture(root: int, fixture_id: str) -> ApprovedFixture:
+def approved_fixtures(root: int) -> dict[str, ApprovedFixture]:
     schema = _read_json(root, SCHEMA_PATH)
     document = _read_json(root, MANIFEST_PATH)
     try:
@@ -112,7 +112,11 @@ def load_fixture(root: int, fixture_id: str) -> ApprovedFixture:
                                              entry["expected_sha256"], entry["format"],
                                              entry["architecture"], tuple(build["expected_source_functions"]),
                                              entry["authorization"]["kind"])
+    return reviewed
+
+
+def load_fixture(root: int, fixture_id: str) -> ApprovedFixture:
     try:
-        return reviewed[fixture_id]
+        return approved_fixtures(root)[fixture_id]
     except KeyError:
         raise IngestError(ErrorCode.UNKNOWN_FIXTURE) from None
