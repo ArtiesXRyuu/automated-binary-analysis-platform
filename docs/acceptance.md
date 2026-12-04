@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Part 13 evaluates A61–A65. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
+Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–41. Part 01 evaluates A01–A05. Part 02 evaluates A06–A10. Part 03 evaluates A11–A15. Part 04 evaluates A16–A20. Part 05 evaluates A21–A25. Part 06 evaluates A26–A30. Part 07 evaluates A31–A35. Part 08 evaluates A36–A40 and rechecks A35. Part 09 evaluates A41–A45. Part 10 evaluates A46–A50. Part 11 evaluates A51–A55. Part 12 evaluates A56–A60. Part 13 evaluates A61–A65. Part 14 evaluates A66–A70. Statuses are `PASS`, `FAIL`, `BLOCKED`, and `NOT RUN`.
 
 | ID | Appendix B criterion | Status |
 | --- | --- | --- |
@@ -69,11 +69,11 @@ Criteria are translated from the technical booklet v0.1, Appendix B, pages 39–
 | A63 | Verify HTML escaping and offline static assets | PASS |
 | A64 | Bind to loopback and reject arbitrary paths | PASS |
 | A65 | Verify JSON and HTML export hashes and schema | PASS |
-| A66 | Record unit, contract, native, and adapter test evidence | NOT RUN |
-| A67 | Check the target of 25 builds and identify blocked builds | NOT RUN |
-| A68 | Define ground truth for precision and recall | NOT RUN |
-| A69 | Measure wall time, RSS, and timeouts | NOT RUN |
-| A70 | Pin CI SHAs, verify the lock, and scan secrets and licenses | NOT RUN |
+| A66 | Record unit, contract, native, and adapter test evidence | PASS |
+| A67 | Check the target of 25 builds and identify blocked builds | PASS |
+| A68 | Define ground truth for precision and recall | PASS |
+| A69 | Measure wall time, RSS, and timeouts | PASS |
+| A70 | Pin CI SHAs, verify the lock, and scan secrets and licenses | PASS |
 | A71 | Verify a clean clone and reinstall | NOT RUN |
 | A72 | Check isolated VM egress and host mounts | NOT RUN |
 | A73 | Generate PE and ELF reports end to end | NOT RUN |
@@ -249,4 +249,16 @@ A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A61–A75 were `NOT RUN` at Pa
 | A64 | PASS | Both real sessions bound to 127.0.0.1:8765 and shut down cleanly. Tests rejected non-loopback binding, unexpected Host, arbitrary-path requests and unsupported methods. |
 | A65 | PASS | Four real JSON and HTML exports passed exact output SHA-256 checks. The offline JSON schema, source manifest, nested evidence and feature payload digests were verified. |
 
-A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A66–A75 remain `NOT RUN`. [Part 13 development record](development/part-13.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A66–A75 were `NOT RUN` at Part 13 delivery. [Part 13 development record](development/part-13.md) · [Deferred runtime validation](deferred-runtime-validation.md)
+
+## Part 14 verification
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| A66 | PASS | All 303 Python tests passed serially. Supported GNU, LIEF and Capstone comparisons passed. Debug, Release and ASan/UBSan native CTest each passed 2/2. Python branch coverage was 78.83%. |
+| A67 | PASS | The matrix accounted for 25 build positions. Fifteen verified ELF artifacts were built and ten Windows positions remained BLOCKED. This accepts the planned matrix and its blocked-build accounting. |
+| A68 | PASS | Independent GNU symbols and static mappings established function truth. The matrix scored 58 TP, 0 FP and 5 FN. Four manually checked CFG references supplied 16 matched edges. |
+| A69 | PASS | Sixty serial ELF runs supplied wall time, sampled tree RSS and job status. All completed as PARTIAL. No timeouts or failures were observed in this campaign. |
+| A70 | PASS | Official Git refs verified all action pins. Hash-verified dependency checks, the refreshed PyPI audit, secret scan and license policy checks passed locally. Hosted workflow execution is tracked separately. |
+
+A06, A09, A12, A16, A17 and A35 remain `BLOCKED`. A71–A75 remain `NOT RUN`. [Part 14 development record](development/part-14.md) · [Deferred runtime validation](deferred-runtime-validation.md)
