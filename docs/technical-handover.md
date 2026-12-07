@@ -16,6 +16,6 @@ Use the [clean installation](runbooks/clean-installation.md), [demo](runbooks/de
 
 The [acceptance matrix](acceptance.md), [final verification record](development/part-15.md), [known limitations](../known-limitations.md) and [runtime register](deferred-runtime-validation.md) govern the handover. Stable release needs the genuine runtime evidence and approval described there. Disk and process limits are local controls. The supported service trust boundary is an operator-owned workspace and IPv4 loopback.
 
-## Interview and portfolio wording
+## Project summary for technical review
 
-Designed a static-analysis evidence platform for approved ELF64 and PE64 educational inputs using LIEF, Capstone and Ghidra. Implemented checked byte reads, secure artifact intake, validated function and graph contracts, supervised jobs, immutable publication and measured ELF benchmarks. Demonstrate only the technologies, environments, results and limitations recorded in the acceptance evidence.
+The platform combines LIEF, Capstone and Ghidra for static analysis of approved ELF64 and PE64 educational inputs. Its project-specific components include checked byte reads, secure artifact intake, validated function and graph contracts, supervised jobs and immutable evidence publication. The recorded ELF benchmarks support the measured Linux scope; the deferred runtime register distinguishes unverified PE and Windows checks. In a portfolio or interview, distinguish personal design, implementation and verification contributions from AI-assisted work and third-party engine functionality.

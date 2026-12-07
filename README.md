@@ -1,7 +1,6 @@
-# automated-binary-analysis-platform
-Automated static binary analysis and reverse engineering platform for PE and ELF executables using C++17, Python, Ghidra, LIEF, and Capstone, with control flow graphs and evidence-based reporting.
+# Automated Binary Analysis Platform
 
-The goal is to report the structure, dependencies, inferred functions, and control flow of approved educational binaries in traceable JSON evidence. Target binaries are never executed.
+A static binary analysis and reverse engineering laboratory for approved educational PE and ELF executables. It combines C++17, Python, LIEF, Capstone and Ghidra to inspect binary structure, dependencies, inferred functions and control flow, and publish traceable JSON evidence. Target binaries are never executed.
 
 ## Use cases
 
@@ -9,7 +8,7 @@ The goal is to report the structure, dependencies, inferred functions, and contr
 - Inspect sections, segments, and dependencies of explicitly authorized educational files.
 - Compare function, control-flow, and call-graph findings with engine provenance and uncertainty.
 
-## Planned support
+## Format and platform scope
 
 | Platform | Format | Architecture | Byte order | Static address spaces |
 | --- | --- | --- | --- | --- |
@@ -20,9 +19,9 @@ The first release excludes PE32/x86, ELF32, big-endian files, ARM/MIPS, Mach-O, 
 
 ## Architecture and trust boundary
 
-Python will coordinate intake of approved fixtures. A checked C++17 reader will validate sizes, offsets, and spans. SHA-256 will identify a read-only snapshot for each job. In the isolated analysis VM, LIEF will read structural metadata, Capstone will decode validated spans, and Ghidra headless will export functions, blocks, and cross-references. NetworkX will validate CFG and call-graph integrity. The platform will publish versioned JSON evidence atomically and index jobs and results in SQLite. The CLI and local read-only FastAPI service expose approved results and offline-style HTML reports.
+Python coordinates intake of approved fixtures. A checked C++17 reader validates sizes, offsets and spans, and SHA-256 identifies a read-only snapshot for each job. The static-analysis pipeline uses LIEF for metadata, Capstone for bounded instruction decoding, and Ghidra headless for function, block and cross-reference exports. NetworkX validates CFG and call-graph integrity. Versioned JSON evidence is published atomically and indexed in SQLite. The CLI and local read-only FastAPI service expose approved results and offline-style HTML reports. The dedicated isolated Ubuntu VM remains a deferred validation target; see the status below.
 
-The VM design disables analysis networking and host shares. Workers receive only the input snapshot, required tools, and a job-specific work directory. Parser output is treated as untrusted data and validated before publication. See the [architecture](docs/architecture.md) and [threat model](docs/threat-model.md).
+The VM design requires disabled analysis networking and host shares. Workers receive only the input snapshot, required tools, and a job-specific work directory. Parser output is treated as untrusted data and validated before publication. See the [architecture](docs/architecture.md) and [threat model](docs/threat-model.md).
 
 ## Non-goals
 
@@ -38,7 +37,7 @@ Use CPython 3.12 and the [toolchain setup](docs/runbooks/toolchain-setup.md) for
 python3 -m unittest discover -s tests/contracts -v
 ```
 
-[Configuration and evidence contracts](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Acceptance matrix](docs/acceptance.md)
+[Configuration and evidence contracts](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Acceptance matrix](docs/acceptance.md) · [Historical development records](docs/development/)
 
 [Benchmark protocol](docs/runbooks/benchmark.md) · [Quality gates and hosted CI](docs/runbooks/quality-ci.md)
 
