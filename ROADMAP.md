@@ -1,6 +1,6 @@
 # Development roadmap
 
-This table records the fifteen source-development work packages delivered for the private release candidate. Their historical reports are in [docs/development](docs/development/); they retain original implementation and test provenance, including AI-assisted development and the environments used for validation. Current operating instructions are in the [technical handover](docs/technical-handover.md).
+This table records the fifteen source-development work packages delivered for the private release candidate. Their historical reports are in [docs/development](docs/development/); they retain original implementation and test provenance. Current operating instructions are in the [technical handover](docs/technical-handover.md).
 
 | Part | Work package | Branch |
 | --- | --- | --- |
