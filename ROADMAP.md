@@ -1,6 +1,6 @@
 # Development roadmap
 
-This table records the fifteen source-development work packages delivered for the private release candidate. Their historical reports are in [docs/development](docs/development/); they retain original implementation and test provenance. Current operating instructions are in the [technical handover](docs/technical-handover.md).
+This table records the fifteen source-development work packages delivered for the historical private release candidate. Their historical reports are in [docs/development](docs/development/); they retain original implementation and test provenance. Current operating instructions are in the [technical handover](docs/technical-handover.md).
 
 | Part | Work package | Branch |
 | --- | --- | --- |
@@ -22,4 +22,4 @@ This table records the fifteen source-development work packages delivered for th
 
 Each work package had a separate acceptance boundary. Commands, observed results and outstanding checks are recorded in the [acceptance matrix](docs/acceptance.md).
 
-The v1.0.0-rc.1 branch delivers the final private source candidate. The [acceptance matrix](docs/acceptance.md) tracks the distinct runtime and approval gates for stable release.
+The v1.0.0-rc.1 branch records the final source-candidate handover. The [acceptance matrix](docs/acceptance.md) tracks the distinct runtime and approval gates for stable release.

@@ -11,6 +11,6 @@ The owner concluded active development at the private v1.0.0-rc.1 source-candida
 | Graphs and features | This is static evidence. Function identities are build-specific, and no cross-binary matching, semantic equivalence or runtime memory acquisition is provided. |
 | Resource controls | Application read and output budgets, process rlimits and deadlines, and sampled process-tree RSS and workspace observations. Child cleanup and resource controls do not establish VM isolation. |
 | Service | Read-only IPv4 loopback deployment without application authentication. Multi-user, proxy and remote deployment remain outside v1 scope. |
-| License and distribution | Project-owned source and documentation use MIT (SPDX: `MIT`). The repository and candidate artifacts remain private. Third-party notices and distribution obligations still apply. |
+| License and distribution | Project-owned source and documentation use MIT (SPDX: `MIT`). The repository is now public; locally produced candidate artifacts remain private pending separate distribution approval. Third-party notices and distribution obligations still apply. |
 
 The six inherited blocked criteria, ten PE benchmark slots and manual Ghidra GUI observation remain deferred to future maintainers or users. [Runtime validation register](docs/deferred-runtime-validation.md)

@@ -8,7 +8,7 @@ GitHub reported the repository private and the default branch `main`. PR #1 was 
 
 ## Observed environment
 
-| Area | Codex evidence |
+| Area | Hosted Debian evidence (Codex environment) |
 | --- | --- |
 | OS and CPU | Debian 13 (trixie), x86-64, Linux 6.18.64. Three CPUs visible, cgroup quota equivalent to two CPUs. |
 | Memory and disk | 9.7 GiB visible memory, 8 GiB cgroup ceiling. Initial workspace filesystem 7.9 GiB with 7.5 GiB available before tool provisioning. |
@@ -17,7 +17,7 @@ GitHub reported the repository private and the default branch `main`. PR #1 was 
 | Existing Python packages | FastAPI 0.141.1, Pydantic 2.13.4, Uvicorn 0.52.1, jsonschema 4.26.0, pip 26.2.2, setuptools 84.2.1, and wheel 0.48.0 were visible before provisioning. A separate pre-existing tool directory had LIEF 1.0.0 and Capstone 5.0.9. The verified lock used a new venv. |
 | Java and Ghidra | Java 21.0.13 was initially on PATH, without javac or Ghidra headless on PATH. A separate pre-existing tool directory had unpacked Ghidra and Temurin. Verification used fresh, checksum-matched official archives. |
 | Network | Managed restricted egress with package-manager destinations. Official PyPI and GitHub release downloads succeeded. Offline installation was independently tested with the index disabled. |
-| Separate environments | The user's Ubuntu 24.04 VM and Windows x64 Visual Studio environment were unavailable. Codex resource and package observations apply only to this environment. |
+| Separate environments | The user's Ubuntu 24.04 VM and Windows x64 Visual Studio environment were unavailable. Recorded resource and package observations apply only to this environment. |
 
 No kernel, OS, host, or VM settings were changed. All newly provisioned tools and wheels stayed outside Git. The VM runbook specifies Smoke 2 vCPU/4 GiB/25 GiB, Full 4 vCPU/8–12 GiB/60 GiB with one worker, and Extended 6 vCPU/12–16 GiB/100 GiB. Full is the recommended local profile. [VM runbook](../runbooks/vm-setup.md)
 
@@ -56,4 +56,4 @@ The 36-wheel offline installation was repeated in a fresh virtual environment fr
 - No generated target fixture was executed. Tool verification used package metadata, version probes, a target-free launcher, compile-only CTest, and read-only fixture reference utilities.
 - The lock records optional or observed-only tools separately from verified distributions. Windows Python dependencies and the user's VM toolchain remain unverified. No Part 03 reader, ingestion, parser, or engine adapter is included.
 
-**Recommendation: CONDITIONAL.** Source implementation is available for review. A07, A08, and A10 passed within the documented Codex scope. A06 and A09 are blocked by unavailable target environments. A11–A75 remain `NOT RUN`. To complete Part 02 runtime acceptance, verify the isolated Full profile and tested toolchain in the user's Ubuntu VM, then perform the actual Windows x64 build and verify its manifest and provenance. Conditional Part 03 source progression requires user approval and an approved, integrity-checked fixture manifest. Runtime gates remain in the [deferred validation register](../deferred-runtime-validation.md). [Acceptance matrix](../acceptance.md)
+**Recommendation: CONDITIONAL.** Source implementation is available for review. A07, A08, and A10 passed within the documented hosted Debian scope. A06 and A09 are blocked by unavailable target environments. A11–A75 remain `NOT RUN`. To complete Part 02 runtime acceptance, verify the isolated Full profile and tested toolchain in the user's Ubuntu VM, then perform the actual Windows x64 build and verify its manifest and provenance. Conditional Part 03 source progression requires user approval and an approved, integrity-checked fixture manifest. Runtime gates remain in the [deferred validation register](../deferred-runtime-validation.md). [Acceptance matrix](../acceptance.md)

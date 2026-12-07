@@ -31,7 +31,7 @@ The offline wheel install is the tested dependency path. To exercise project pac
 
 ## Build the C++17 contract
 
-Use the official Ubuntu build packages and a GCC or Clang compiler with C++17 support. Use MSVC from an x64 Visual Studio Developer environment on Windows. Capture the actual compiler, CMake, CTest, and generator versions. The Codex check used GCC 14.2.0, CMake/CTest 4.2.1, and the Ninja 1.13.0 wheel. The same release's Ninja executable reports a packaging suffix.
+Use the official Ubuntu build packages and a GCC or Clang compiler with C++17 support. Use MSVC from an x64 Visual Studio Developer environment on Windows. Capture the actual compiler, CMake, CTest, and generator versions. The recorded hosted Debian check used GCC 14.2.0, CMake/CTest 4.2.1, and the Ninja 1.13.0 wheel. The same release's Ninja executable reports a packaging suffix.
 
 ```sh
 cmake -S . -B workspace/native-part02 -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -43,7 +43,7 @@ CTest builds a compile-only translation unit that checks the C++17 and exact-wid
 
 ## Verify Ghidra and Java
 
-The selected Ghidra 12.2 release's own GettingStarted guide and application properties require a 64-bit JDK 25. Use the selected Temurin 25.0.5.1+2 Linux x64 archive. Download the exact links in the lock, compute SHA-256 before unpacking, and compare it with the publisher's value. The Codex measurements matched both GitHub release asset digests. Record a missing publisher hash as unverified even if a local digest is available. Validate `java -version` and `javac -version` from the verified JDK.
+The selected Ghidra 12.2 release's own GettingStarted guide and application properties require a 64-bit JDK 25. Use the selected Temurin 25.0.5.1+2 Linux x64 archive. Download the exact links in the lock, compute SHA-256 before unpacking, and compare it with the publisher's value. The recorded hosted Debian measurements matched both GitHub release asset digests. Record a missing publisher hash as unverified even if a local digest is available. Validate `java -version` and `javac -version` from the verified JDK.
 
 For a target-free sanity check, set `JAVA_HOME` for the Ghidra invocation and start `support/analyzeHeadless` with zero arguments. The verified pair produced `Headless Analyzer Usage` and exit 1. This only exercises launch and JDK selection. Provide neither a project nor a target. Engine analysis and its runtime acceptance are later work.
 
