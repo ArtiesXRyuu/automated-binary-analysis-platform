@@ -4,7 +4,7 @@ Parts 02–05 source delivery have deferred runtime checks. The runtime checks i
 
 ## A06 · Ubuntu VM isolation and resource allocation
 
-**Status:** BLOCKED. The user's Ubuntu guest is unavailable to Codex. The Debian development and build evidence does not establish guest isolation.
+**Status:** BLOCKED. The target Ubuntu guest was unavailable in the hosted Debian build environment. The Debian development and build evidence does not establish guest isolation.
 
 **Required environment:** Ubuntu 24.04 LTS x86-64 on the user's hypervisor. Start with the Full profile of 4 vCPU, 8–12 GiB RAM, and 60 GiB disk with one worker.
 
@@ -38,7 +38,7 @@ After user approval, Part 03 source development can use the approved ELF fixture
 
 ## A12 · Windows reparse-point and ACL validation
 
-**Status:** BLOCKED for Windows. Linux traversal, direct and intermediate symlink rejection, and non-regular input handling passed in Codex. The Windows branch currently fails closed before filesystem access. A mocked platform guard does not validate Windows filesystem behavior.
+**Status:** BLOCKED for Windows. Linux traversal, direct and intermediate symlink rejection, and non-regular input handling passed in the recorded hosted Debian environment. The Windows branch currently fails closed before filesystem access. A mocked platform guard does not validate Windows filesystem behavior.
 
 **Required environment:** Windows x64 with an operator-controlled NTFS fixture and job root. Use project-authored synthetic or approved fixture data. Exercise the UNC, drive-relative, device-name, alternate-stream and reparse-path policy against that environment.
 

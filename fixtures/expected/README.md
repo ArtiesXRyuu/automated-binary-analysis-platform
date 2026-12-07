@@ -2,7 +2,7 @@
 
 The approved source has three named functions. By inspection, `classify(n)` maps negative inputs to -1, inputs of at least 10 to 2, and the remaining inputs to 1. `sum_small()` adds 0 through 3 for a result of 6. Source logic therefore implies that `main` returns 0. The target was never executed to establish this expectation.
 
-| Variant | Observed Codex reference data | Interpretation |
+| Variant | Observed hosted Debian reference data | Interpretation |
 | --- | --- | --- |
 | ELF O0 | `nm -n` has text symbols for `classify`, `sum_small`, and `main`. | These are symbol observations for one build. Use the recorded ELF headers and addresses as references for that artifact. |
 | ELF O2 | `nm -n` also has the three named text symbols in the observed build. | Symbol presence does not establish whether calls were inlined, removed, or folded at particular sites. |

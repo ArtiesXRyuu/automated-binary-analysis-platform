@@ -1,4 +1,4 @@
-# Assemble the private source candidate
+# Assemble a local source candidate
 
 Complete [clean installation](clean-installation.md), the native profiles, supported GNU references, advisory, license and secret scans, and the four-fixture demo before packaging. Work inside the clean checkout at the tested commit. Use the same locked environment for collection and verification.
 

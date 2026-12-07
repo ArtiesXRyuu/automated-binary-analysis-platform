@@ -1,6 +1,6 @@
 # Ubuntu analysis VM
 
-This runbook targets Ubuntu 24.04 LTS x86-64. Apply it on a dedicated local guest. The Codex Debian environment provides development evidence only.
+This runbook targets Ubuntu 24.04 LTS x86-64. Apply it on a dedicated local guest. The recorded hosted Debian environment provides development evidence only.
 
 | Profile | vCPU | RAM | Disk | Use |
 | --- | ---: | ---: | ---: | --- |

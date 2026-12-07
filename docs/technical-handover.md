@@ -6,7 +6,7 @@ LIEF parses metadata, Capstone decodes instructions and Ghidra supplies static a
 
 ## Owner closeout
 
-The owner selected MIT for project-owned source and documentation and approved the private v1.0.0-rc.1 handover. Active development concluded at that scope. Acceptance A75 records this approval. Stable-release authorization remains a separate decision.
+The owner selected MIT for project-owned source and documentation and approved the private v1.0.0-rc.1 handover. Active development concluded at that scope; the source repository is now public, not a stable release. Acceptance A75 records this approval. Stable-release authorization remains a separate decision.
 
 Future maintainers or users can resume the deferred isolated Ubuntu, Windows secure-access implementation, genuine MSVC-generated PE, and runtime validation work from the runtime register. Preserve the benchmark and regression records at their original commits. [Project license](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
 

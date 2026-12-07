@@ -14,7 +14,7 @@ from cyclonedx.validation.json import JsonValidator
 from scripts.quality_security import ROOT, licenses
 
 _RC = "1.0.0rc1"
-_ROOT_FILES = {".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "CMakeLists.txt", "LICENSE",
+_ROOT_FILES = {".gitattributes", ".gitignore", "CHANGELOG.md", "CMakeLists.txt", "LICENSE",
                "README.md", "ROADMAP.md", "THIRD_PARTY_NOTICES.md", "known-limitations.md",
                "pyproject.toml", "tools.lock.json", "uv.lock"}
 _SOURCE_DIRS = {".github": {".yml"}, "configs": {".toml"}, "docs": {".md"},

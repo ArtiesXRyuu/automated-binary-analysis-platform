@@ -1,7 +1,7 @@
 {
   "lock_version": 1,
   "status": "PARTIAL",
-  "verification_scope": "Codex Debian Linux x86-64. Ubuntu VM and Windows/MSVC remain unverified.",
+  "verification_scope": "Hosted Debian Linux x86-64 (Codex build environment). Ubuntu VM and Windows/MSVC remain unverified.",
   "python_lock": "uv.lock",
   "tools": [
     {
@@ -19,7 +19,7 @@
       "installed_version": "3.12.14",
       "verification_method": "python3 --version",
       "status": "OBSERVED",
-      "limitations": "Pre-existing Codex CPython. Upstream archive was not used to install it."
+      "limitations": "Pre-existing environment CPython. Upstream archive was not used to install it."
     },
     {
       "name": "C++ language standard",
@@ -71,7 +71,7 @@
       "installed_version": null,
       "verification_method": null,
       "status": "NOT VERIFIED",
-      "limitations": "Optional alternative unavailable on Codex."
+      "limitations": "Optional alternative unavailable in the recorded Debian environment."
     },
     {
       "name": "MSVC x64",
@@ -173,7 +173,7 @@
       "installed_version": "4.2.1",
       "verification_method": "PyPI wheel SHA-256 and local version probe",
       "status": "VERIFIED",
-      "limitations": "Compiled C++17 with GCC and ran the compile-only CTest on Codex."
+      "limitations": "Compiled C++17 with GCC and ran the compile-only CTest in the recorded Debian environment."
     },
     {
       "name": "Ninja",
@@ -258,7 +258,7 @@
       "installed_version": "0.17.6",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "Capstone",
@@ -275,7 +275,7 @@
       "installed_version": "5.0.9",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "NetworkX",
@@ -292,7 +292,7 @@
       "installed_version": "3.7",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "Pydantic",
@@ -309,7 +309,7 @@
       "installed_version": "2.14.4",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "SQLite",
@@ -343,7 +343,7 @@
       "installed_version": "0.165.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "Jinja2",
@@ -360,7 +360,7 @@
       "installed_version": "3.1.6",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "Uvicorn",
@@ -377,7 +377,7 @@
       "installed_version": "0.55.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "pytest",
@@ -394,7 +394,7 @@
       "installed_version": "9.2.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "Ruff",
@@ -411,7 +411,7 @@
       "installed_version": "0.17.6",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "mypy",
@@ -428,7 +428,7 @@
       "installed_version": "2.4.1",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "jsonschema",
@@ -445,7 +445,7 @@
       "installed_version": "4.26.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "setuptools",
@@ -462,7 +462,7 @@
       "installed_version": "84.1.0",
       "verification_method": "uv.lock and PyPI wheel SHA-256",
       "status": "VERIFIED",
-      "limitations": "Offline wheel installation verified on Codex Debian only. No target analysis ran."
+      "limitations": "Offline wheel installation verified in the recorded Debian environment only. No target analysis ran."
     },
     {
       "name": "coverage",
