@@ -18,4 +18,4 @@ The [acceptance matrix](acceptance.md), [final verification record](development/
 
 ## Project summary for technical review
 
-The platform combines LIEF, Capstone and Ghidra for static analysis of approved ELF64 and PE64 educational inputs. Its project-specific components include checked byte reads, secure artifact intake, validated function and graph contracts, supervised jobs and immutable evidence publication. The recorded ELF benchmarks support the measured Linux scope; the deferred runtime register distinguishes unverified PE and Windows checks. In a portfolio or interview, distinguish personal design, implementation and verification contributions from AI-assisted work and third-party engine functionality.
+The platform combines LIEF, Capstone and Ghidra for static analysis of approved ELF64 and PE64 educational inputs. Its project-specific components include checked byte reads, secure artifact intake, validated function and graph contracts, supervised jobs and immutable evidence publication. The recorded ELF benchmarks support the measured Linux scope; the deferred runtime register distinguishes unverified PE and Windows checks.
